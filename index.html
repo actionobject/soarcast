@@ -1,0 +1,1932 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a111b">
+<meta name="description" content="Soarcast — Wood River Valley paragliding forecast for Sun Peak, Bald Mountain, and Wood River.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Soarcast">
+<meta name="application-name" content="Soarcast">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Soarcast · Wood River Paragliding Forecast</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --bg:#0a111b;
+  --bg2:#0d1622;
+  --panel:#111d2c;
+  --panel2:#152336;
+  --line:#243346;
+  --line2:#31455e;
+  --text:#f3f7fc;
+  --soft:#9fb2c9;
+  --muted:#6f849d;
+  --accent:#58e2cb;
+  --sky:#8abffb;
+  --warm:#ffc379;
+  --danger:#ff6b7a;
+  --purple:#b794f4;
+  --pass-bg:rgba(88,226,203,.13);
+  --pass-bd:rgba(88,226,203,.38);
+  --warn-bg:rgba(255,195,121,.13);
+  --warn-bd:rgba(255,195,121,.40);
+  --myst-bg:rgba(183,148,244,.14);
+  --myst-bd:rgba(183,148,244,.42);
+  --fail-bg:rgba(255,107,122,.13);
+  --fail-bd:rgba(255,107,122,.40);
+}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,a,select{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button{border:0;background:none;padding:0}
+button:hover,a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{display:block;flex:none}
+.wrap{width:min(1180px,95%);margin:0 auto}
+
+/* Header */
+header{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--line);background:rgba(13,22,34,.94);backdrop-filter:blur(10px)}
+.hdr{display:flex;align-items:center;gap:14px;min-height:62px;padding:8px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-size:1.22rem;font-weight:760;letter-spacing:-.5px;white-space:nowrap}
+.brand small{font-size:.72rem;font-weight:600;color:var(--accent);letter-spacing:.9px;text-transform:uppercase;background:var(--pass-bg);border:1px solid var(--pass-bd);padding:2px 6px;border-radius:6px}
+.picker{position:relative}
+.btn,.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:9px;background:var(--panel2);border:1px solid var(--line2);font-size:.86rem;font-weight:560;min-height:36px;white-space:nowrap;transition:border-color .15s,background .15s}
+.btn:hover,.pill:hover{border-color:var(--accent);color:var(--accent)}
+.btn.active,.pill.active{background:#183343;border-color:var(--accent);color:var(--accent)}
+#choices{z-index:50;position:absolute;top:44px;left:0;min-width:270px;background:#132032;box-shadow:0 16px 36px rgba(0,0,0,.6);border:1px solid var(--line2);padding:6px;border-radius:12px}
+#choices button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:8px}
+#choices button:hover,#choices button.active{background:#1b3544;color:var(--accent)}
+#choices strong{display:block;font-size:.92rem}
+#choices small{display:block;color:var(--soft);font-size:.78rem;margin-top:2px}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#stamp{font-size:.8rem;color:var(--soft)}
+.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;border-radius:16px;margin-top:14px;border:1px solid var(--line);background:linear-gradient(125deg,#0f2036 0%,#122840 55%,#0e1b2c 100%);padding:20px 22px}
+.hero-bg{position:absolute;right:0;bottom:0;width:58%;height:100%;opacity:.32;pointer-events:none}
+.hero-inner{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:flex-end}
+.kicker{font-size:.72rem;letter-spacing:1.8px;font-weight:700;color:var(--accent);text-transform:uppercase}
+.hero h1{margin:4px 0 8px;font-size:clamp(1.55rem,3.4vw,2.35rem);line-height:1.12;letter-spacing:-.8px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.84rem;color:var(--soft)}
+.hero-meta span{display:inline-flex;align-items:center;gap:5px}
+.hero-links{display:flex;flex-wrap:wrap;gap:7px}
+.hero-links a{font-size:.8rem;padding:6px 10px;border-radius:8px;background:rgba(17,29,44,.88);border:1px solid var(--line2);color:var(--sky);font-weight:550}
+.hero-links a:hover{border-color:var(--accent);color:var(--accent)}
+.alert-banner{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--fail-bg);border:1px solid var(--fail-bd);color:#ffd5da;font-size:.86rem;display:flex;gap:10px;align-items:flex-start}
+.alert-banner strong{color:var(--danger)}
+
+/* Tabs */
+nav.tabs{display:flex;gap:6px;margin:14px 0 12px;overflow-x:auto;padding-bottom:4px;border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch}
+nav.tabs button{padding:9px 14px;border-radius:9px 9px 0 0;font-weight:620;font-size:.9rem;color:var(--soft);white-space:nowrap;border-bottom:2px solid transparent}
+nav.tabs button.active{color:var(--accent);border-bottom-color:var(--accent);background:rgba(88,226,203,.07)}
+
+/* Day Strip */
+.day-strip{display:grid;grid-template-columns:repeat(7,minmax(132px,1fr));gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;-webkit-overflow-scrolling:touch}
+.day-card{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 11px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,background .15s}
+.day-card:hover{border-color:var(--line2)}
+.day-card.active{border-color:var(--accent);background:#14283b;box-shadow:0 0 0 1px rgba(88,226,203,.25)}
+.day-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.day-name{font-weight:700;font-size:.92rem}
+.day-temp{font-size:.8rem;color:var(--soft)}
+.day-12k{font-size:.8rem;color:var(--soft);display:flex;justify-content:space-between;align-items:center}
+.day-12k b{color:var(--text);font-size:.86rem}
+.day-modes{display:flex;flex-wrap:wrap;gap:4px}
+
+/* Badges */
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:680;padding:2px 6px;border-radius:6px;border:1px solid var(--line2);background:var(--panel2);color:var(--soft);letter-spacing:.2px}
+.tag.pass{background:var(--pass-bg);border-color:var(--pass-bd);color:var(--accent)}
+.tag.marg{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warm)}
+.tag.myst{background:var(--myst-bg);border-color:var(--myst-bd);color:var(--purple)}
+.tag.fail{background:var(--fail-bg);border-color:var(--fail-bd);color:var(--danger)}
+.tag.info{background:rgba(138,191,251,.12);border-color:rgba(138,191,251,.35);color:var(--sky)}
+
+/* Cards & Grids */
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 16px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.card-h h2,.card-h h3{margin:0;font-size:1rem;letter-spacing:-.2px;display:flex;align-items:center;gap:7px}
+.sub{font-size:.8rem;color:var(--soft)}
+.mode-reason{font-size:.84rem;color:#d6e2f0;margin:8px 0 0;line-height:1.45}
+.mode-metrics{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:.78rem;color:var(--soft)}
+.mode-metrics b{color:var(--text)}
+
+/* Brief list */
+.brief-steps{display:grid;gap:10px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+.step-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;flex-wrap:wrap}
+.step-num{font-size:.75rem;font-weight:750;color:var(--accent);text-transform:uppercase;letter-spacing:.7px}
+.step-body{font-size:.86rem;color:#dce6f3;line-height:1.5}
+.three-winds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.wind-box{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+.wind-box .lbl{font-size:.72rem;color:var(--soft);text-transform:uppercase;letter-spacing:.5px}
+.wind-box .val{font-size:1.05rem;font-weight:720;margin-top:3px;display:flex;align-items:center;gap:6px}
+.wind-box .note{font-size:.76rem;color:var(--soft);margin-top:3px}
+
+/* Tables / Heatmaps */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{padding:7px 8px;border-bottom:1px solid rgba(36,51,70,.65);text-align:center;white-space:nowrap}
+th{background:#0f1b2b;color:var(--soft);font-weight:650;position:sticky;top:0;z-index:2}
+th.row-h,td.row-h{text-align:left;position:sticky;left:0;z-index:3;background:#0f1b2b;font-weight:650;color:var(--text);border-right:1px solid var(--line);min-width:118px}
+th.row-h{z-index:4}
+tr.gate-row td{border-top:1px solid rgba(88,226,203,.38);border-bottom:1px solid rgba(88,226,203,.38)}
+tr.gate-row td.row-h{color:var(--accent)}
+.wcell{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 6px;border-radius:6px;min-width:56px;font-weight:640}
+.w-calm{background:rgba(88,226,203,.14);color:#7ff0dd}
+.w-edge{background:rgba(138,191,251,.16);color:#a7d0ff}
+.w-caut{background:rgba(255,195,121,.18);color:#ffd194}
+.w-high{background:rgba(255,107,122,.20);color:#ff939e}
+.w-na{color:var(--muted)}
+.arr{display:inline-block;width:13px;height:13px;vertical-align:middle}
+
+/* Stations & AFD */
+.station-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.st-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.st-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.st-id{font-weight:750;color:var(--accent);font-size:.95rem}
+.st-age{font-size:.75rem;color:var(--soft)}
+.st-name{font-size:.82rem;color:var(--soft);margin:2px 0 8px}
+.st-vals{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:.9rem}
+.afd-sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.afd-sec summary{padding:11px 14px;font-weight:680;color:var(--accent);background:var(--panel2);cursor:pointer}
+.afd-sec pre{margin:0;padding:12px 14px;white-space:pre-wrap;font:0.84rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d9e4f2}
+
+/* Dialog */
+dialog#guide{width:min(38rem,93vw);max-height:86dvh;padding:22px;border:1px solid var(--line2);border-radius:16px;background:var(--panel);color:var(--text);box-shadow:0 24px 60px rgba(0,0,0,.75)}
+dialog#guide::backdrop{background:rgba(2,7,13,.78)}
+.guide-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.guide-hd h2{margin:0;font-size:1.2rem}
+.guide-hd button{width:34px;height:34px;border-radius:8px;background:var(--panel2);color:var(--soft);font-size:1.3rem;display:grid;place-items:center}
+dialog#guide p,dialog#guide li{font-size:.88rem;color:#d6e2f0;line-height:1.55}
+dialog#guide a{color:var(--accent);text-decoration:underline}
+
+/* Footer & States */
+.loading{padding:36px 16px;text-align:center;color:var(--soft)}
+.errbox{padding:14px;border-radius:10px;background:var(--fail-bg);border:1px solid var(--fail-bd);color:#ffd5da;font-size:.86rem}
+footer{margin:24px 0 32px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:.78rem;color:var(--muted)}
+footer a{color:var(--soft)}
+
+
+/* Primary NOAA + aviation panel */
+.primary-panel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin-bottom:14px;align-items:start}
+.pp-col{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:15px 16px;min-width:0}
+.pp-afd{border-top:3px solid var(--accent)}
+.pp-av{border-top:3px solid var(--sky)}
+.pp-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pp-h h2{margin:2px 0 3px;font-size:1.12rem;letter-spacing:-.2px}
+.pp-kicker{font-size:.7rem;letter-spacing:1.4px;font-weight:750;text-transform:uppercase;color:var(--accent)}
+.pp-av .pp-kicker{color:var(--sky)}
+.afd-block{border-top:1px solid var(--line);padding:9px 0 2px}
+.afd-block h3{margin:0 0 6px;font-size:.8rem;letter-spacing:.8px;text-transform:uppercase;color:var(--warm)}
+.afd-block p,.afd-block li{font-size:.9rem;line-height:1.55;color:#e2eaf5;margin:0 0 8px}
+.afd-block ul{margin:0 0 6px;padding-left:18px}
+.afd-av{background:rgba(138,191,251,.06);border-radius:8px;padding:9px 10px 2px;margin-top:4px}
+.av-sub{border-top:1px solid var(--line);padding:10px 0 4px}
+.av-sub-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.95rem}
+.av-dl{display:grid;grid-template-columns:92px 1fr;gap:4px 10px;margin:8px 0;font-size:.88rem}
+.av-dl dt{color:var(--soft)}
+.av-dl dd{margin:0;color:#e2eaf5}
+.taf-rows{display:grid;gap:7px;margin-top:8px}
+.taf-row{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.taf-cond{border-style:dashed}
+.taf-when{font-size:.84rem;font-weight:620;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.taf-dec{font-size:.84rem;color:#dce6f3;margin-top:4px;line-height:1.45}
+.taf-dec b{color:var(--soft);font-weight:620}
+details.raw{margin-top:7px}
+details.raw summary{cursor:pointer;font-size:.8rem;color:var(--sky)}
+details.raw pre,.sig-item pre{margin:6px 0 0;padding:8px 10px;background:#0c1624;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:0.78rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d9e4f2}
+.sig-item{margin:6px 0;font-size:.86rem}
+.src{margin-top:5px;font-size:.74rem;color:var(--muted)}
+.pp-divider{display:flex;align-items:center;gap:10px;margin:4px 0 12px;color:var(--soft);font-size:.78rem;letter-spacing:.8px;text-transform:uppercase;font-weight:700}
+.pp-divider::before,.pp-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+@media(max-width:860px){
+  .primary-panel{grid-template-columns:1fr}
+  .av-dl{grid-template-columns:84px 1fr}
+  .grid-3,.grid-2,.three-winds{grid-template-columns:1fr}
+  .hero{padding:16px}
+  .hdr{gap:8px}
+  #stamp{display:none}
+}
+
+/* ===== Refine pass (Dec 19, 2026) ===== */
+html,body{overflow-x:clip;max-width:100%}
+.wrap{width:min(1180px,calc(100% - 20px))}
+header .hdr{min-height:50px;padding:6px 0;flex-wrap:nowrap;gap:8px}
+.brand{font-size:1.05rem}
+.brand svg{width:28px;height:23px}
+.hdr-right{gap:6px}
+.btn{padding:6px 10px;min-height:34px}
+#refresh-btn{padding:6px 9px}
+
+.sitebar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:8px;font-size:.8rem;color:var(--soft)}
+.sitebar details{flex:1 1 auto;min-width:0}
+.sitebar summary{cursor:pointer;list-style:none;display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sitebar summary::-webkit-details-marker{display:none}
+.sitebar summary::before{content:"▸";color:var(--accent);font-size:.75rem}
+.sitebar details[open] summary::before{content:"▾"}
+.sitebar summary b{color:var(--text)}
+.sitebar .sb-more{padding:6px 2px 2px;display:grid;gap:3px}
+.sitebar .sb-links{display:flex;gap:5px;flex-wrap:wrap}
+.sitebar .sb-links a{font-size:.76rem;padding:3px 8px;border-radius:7px;background:var(--panel);border:1px solid var(--line);color:var(--sky)}
+
+/* Verdict */
+.verdict{margin-top:10px;background:linear-gradient(135deg,#0f2036,#101c2c);border:1px solid var(--line2);border-radius:14px;padding:11px 13px 9px}
+.v-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.v-title{font-weight:760;font-size:1.02rem;letter-spacing:-.2px}
+.v-title small{font-weight:560;color:var(--soft);font-size:.8rem;margin-left:4px}
+.v-12k{font-size:.8rem;color:var(--soft)}
+.v-12k b{color:var(--text)}
+.v-alert{margin-top:7px;padding:6px 9px;border-radius:8px;background:var(--fail-bg);border:1px solid var(--fail-bd);color:#ffd5da;font-size:.8rem;line-height:1.35}
+.v-alert b{color:var(--danger)}
+.v-modes{display:grid;gap:0;margin-top:6px}
+.v-row{display:grid;grid-template-columns:78px 70px minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;border-top:1px solid rgba(36,51,70,.7);font-size:.84rem;line-height:1.35}
+.v-row .v-mode{font-weight:680;color:#dce6f3}
+.v-row .tag{justify-content:center;white-space:normal;text-align:center;line-height:1.2;padding:2px 4px}
+.v-row .v-why{color:var(--soft)}
+.v-foot{margin-top:4px;font-size:.72rem;color:var(--muted)}
+
+/* Day chips */
+.day-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:10px 0 12px;grid-template-columns:none;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.day-chip{flex:0 0 auto;min-width:74px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:3px;align-items:center}
+.day-chip.active{border-color:var(--accent);background:#14283b}
+.day-chip .dc-name{font-weight:700;font-size:.84rem}
+.day-chip .dc-12k{font-size:.72rem;color:var(--soft);white-space:nowrap}
+.day-chip .dc-dots{display:flex;gap:4px}
+.day-chip .dc-dots i{width:9px;height:9px;border-radius:50%;display:block;background:var(--muted)}
+.day-chip .dc-dots i.pass{background:var(--accent)}
+.day-chip .dc-dots i.marg{background:var(--warm)}
+.day-chip .dc-dots i.myst{background:var(--purple)}
+.day-chip .dc-dots i.fail{background:var(--danger)}
+.day-legend{font-size:.72rem;color:var(--muted);margin:-8px 0 10px}
+
+/* Primary distilled */
+.primary-panel{margin-top:0}
+.pp-col{padding:12px 13px}
+.pp-h{margin-bottom:6px}
+.pp-h h2{font-size:1.02rem}
+.afd-block{padding-top:6px}
+.afd-block li{margin-bottom:7px}
+.afd-block li b.km-h{color:var(--text)}
+details.full-disc{margin-top:6px;border-top:1px solid var(--line)}
+details.full-disc>summary,details.raw>summary{cursor:pointer;list-style:none;padding:7px 0 2px;font-size:.82rem;color:var(--sky)}
+details.full-disc>summary::-webkit-details-marker,details.raw>summary::-webkit-details-marker{display:none}
+details.full-disc>summary::before,details.raw>summary::before{content:"▸ "}
+details.full-disc[open]>summary::before,details.raw[open]>summary::before{content:"▾ "}
+.metar-line{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:.86rem;color:#e2eaf5;margin:4px 0 2px}
+.metar-line span b{color:var(--soft);font-weight:600}
+.taf-compact{display:grid;gap:5px;margin-top:6px}
+.taf-c{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:.82rem;line-height:1.4}
+.taf-c.cond{border-style:dashed}
+.taf-c .tc-when{white-space:nowrap;font-weight:650;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.taf-c .tc-when .tag{font-size:.66rem;padding:1px 5px}
+.taf-c .tc-body{color:#dce6f3}
+.sig-line{font-size:.85rem;margin-top:4px;display:flex;gap:7px;align-items:flex-start;flex-wrap:wrap}
+av.tabs{margin:10px 0 10px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+
+/* Tables */
+.table-wrap{max-width:100%}
+th.row-h,td.row-h{min-width:0}
+.hourly-tbl th.row-h,.hourly-tbl td.row-h{width:112px;min-width:112px;max-width:112px;white-space:normal;font-size:.78rem;line-height:1.25;padding:6px 7px}
+.hourly-tbl td,.hourly-tbl th{padding:6px 4px}
+.hourly-tbl td{min-width:50px}
+.hourly-tbl .wcell{min-width:44px;padding:3px 4px}
+.cmp-tbl th.row-h,.cmp-tbl td.row-h{width:78px;min-width:78px;white-space:normal;padding:6px 7px}
+.cmp-tbl td{min-width:54px;padding:6px 4px}
+.cmp-tbl .wcell{min-width:44px;padding:3px 4px}
+.cmp-tbl .mdesc{display:none}
+.model-row{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1 1 auto}
+.model-row::-webkit-scrollbar{display:none}
+.model-row .pill{flex:0 0 auto;justify-content:center;padding:6px 8px;min-width:52px;font-size:.78rem}
+.toolbar.hourly-tools{flex-wrap:nowrap;gap:6px}
+.toolbar .hrs-toggle{flex:none;padding:6px 9px;font-size:.8rem}
+.card{min-width:0}
+
+@media(max-width:860px){
+  .brand small{display:none}
+  #stamp{display:none}
+  .grid-3,.grid-2{grid-template-columns:1fr}
+  .three-winds{grid-template-columns:repeat(3,1fr);gap:6px}
+  .wind-box{padding:7px 7px}
+  .wind-box .lbl{font-size:.64rem;letter-spacing:.2px}
+  .wind-box .val{font-size:.95rem}
+  .three-winds .wind-box .val>span:not(.wcell){display:none}
+}
+@media(max-width:420px){
+  .brand span{font-size:.98rem}
+  .hdr .btn{font-size:.82rem}
+}
+@media(min-width:861px){
+  .cmp-tbl .mdesc{display:block}
+  .cmp-tbl th.row-h,.cmp-tbl td.row-h{width:auto;min-width:150px}
+}
+
+.hdr-right{flex-wrap:nowrap}
+@media(max-width:560px){
+  .rf-lbl{display:none}
+  header .hdr{gap:6px}
+  .brand{gap:6px}
+  .brand svg{width:24px;height:20px}
+  .brand span{font-size:.95rem}
+  #site-btn{padding:6px 8px;font-size:.82rem}
+  .hdr-right .btn{padding:6px 9px}
+}
+
+@media(max-width:560px){
+  .sb-elev{display:none}
+  .hdr-right{gap:5px}
+  #guide-btn{padding:6px 10px}
+}
+.taf-c{grid-template-columns:92px minmax(0,1fr)}
+.sig-line{flex-wrap:wrap}
+
+.taf-c{display:block}
+.taf-c .tc-when{display:inline;white-space:nowrap;font-weight:700;color:var(--text)}
+.taf-c .tc-body .tag{font-size:.66rem;padding:0 5px;vertical-align:1px}
+nav.tabs button{padding:9px 10px}
+
+@media(max-width:560px){
+  .cmp-tbl th.row-h,.cmp-tbl td.row-h{width:64px;min-width:64px}
+  .cmp-tbl td,.cmp-tbl th{min-width:0;padding:6px 2px}
+  .cmp-tbl .wcell{min-width:40px;padding:3px 3px;gap:2px}
+  .cmp-tbl{font-size:.78rem}
+}
+.t3{display:inline-block;line-height:1.3;font-size:.76rem}
+.afd-tab{padding:10px 14px 4px}
+
+/* sticky first column: separate borders so scrolled cells don't bleed through */
+.hourly-tbl,.cmp-tbl{border-collapse:separate;border-spacing:0}
+.hourly-tbl th.row-h,.hourly-tbl td.row-h,.cmp-tbl th.row-h,.cmp-tbl td.row-h{background:#0f1b2b;box-shadow:-8px 0 0 #0f1b2b, 10px 0 0 #0f1b2b}
+
+header{padding-top:env(safe-area-inset-top)}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.offline-banner{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--warn-bg);border:1px solid var(--warn-bd);color:#ffe3b8;font-size:.82rem;line-height:1.4}
+.offline-banner b{color:var(--warm)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hdr">
+    <a class="brand" href="#brief" id="home-link">
+      <svg width="34" height="28" viewBox="0 0 48 36" fill="none" aria-hidden="true">
+        <path d="M2 25Q13 -3 46 8Q21 6 2 25" fill="#58e2cb"/>
+        <path d="m7 31 14-14 6 6 5-5 12 13-13-7-4 4-6-5Z" fill="#8abffb"/>
+      </svg>
+      <span>Soarcast</span>
+      <small>Wood River</small>
+    </a>
+    <div class="picker">
+      <button class="btn" id="site-btn" aria-expanded="false" aria-controls="choices"></button>
+      <div id="choices" hidden></div>
+    </div>
+    <div class="hdr-right">
+      <span id="stamp" aria-live="polite">Loading…</span>
+      <button class="btn" id="refresh-btn" title="Refresh live weather">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+        <span class="rf-lbl">Refresh</span>
+      </button>
+      <button class="btn" id="units-btn" title="Toggle mph / kt">mph</button>
+      <button class="btn" id="guide-btn" title="Wood River flying rules & workflow">?</button>
+    </div>
+  </div>
+</header>
+
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="guide-hd">
+    <h2 id="guide-title">Wood River Forecast Rules & Workflow</h2>
+    <button id="guide-close" aria-label="Close">×</button>
+  </div>
+  <p><strong>Planning only. Never an instruction to launch. The pilot decides.</strong></p>
+  <ol>
+    <li><strong>Synoptic first</strong> — NWS Pocatello (PIH) AFD + 500 hPa flow &amp; active alerts.</li>
+    <li><strong>Wind aloft (12,000 ft MSL hard gate)</strong> — Club edge is <strong>≤ 12 mph at or below 12k</strong>, steady or rising. If 12k is already past 12 mph, XC is out. Do not shop a pretty thermal map.</li>
+    <li><strong>Precip &amp; OD</strong> — Strong lift + tall Cu + CAPE = overdevelopment check.</li>
+    <li><strong>Three winds</strong> — Valley wind ≠ ridge/thermal wind ≠ 12k meteo wind. Deep flow over the range puts the town side in lee.</li>
+    <li><strong>Thermals &amp; cloudbase</strong> — Lapse rate, morning inversions, LCL/thermal top stretch a flight; they are not the safety yes.</li>
+  </ol>
+  <p><strong>Near-term priority:</strong> Inside ~12–24h, <strong>HRRR leads</strong> for timing and surface/valley wind while still showing the full model spread (RRFS, HRDPS, GFS, ECMWF IFS, AIFS, ICON, GEM, AIGFS, HGEFS, WeatherNext 2). When models disagree meaningfully, the day is flagged <strong>Mystery Bag</strong>.</p>
+  <p><strong>Three Modes:</strong> <em>XC</em> (12k ≤12 mph + dry + lapse), <em>Morning Sledder (Sun Peak)</em> (07–10 MT light wind ≤12 mph, weak/no thermals), <em>Evening Glass-off</em> (16–20 MT laminar W/SW 230–310°, ideal 270°, Alabama / west faces).</p>
+  <p><strong>External tools:</strong> Always cross-check <a href="https://skysight.io/" target="_blank" rel="noopener">SkySight</a>, <a href="https://xcskies.com/" target="_blank" rel="noopener">XCSkies</a>, and <a href="https://www.windy.com/43.680/-114.360?43.680,-114.360,10" target="_blank" rel="noopener">Windy</a> (signed-in tools cannot be embedded directly). WeatherNext 2 is included as an ensemble mean. WeatherNext 3 is surface-only in the public feed, so it cannot score the 12k gate.</p>
+</dialog>
+
+<main class="wrap">
+  <div id="offline-banner" class="offline-banner" hidden></div>
+  <div class="sitebar" id="sitebar"></div>
+
+  <nav class="tabs" id="tabs" aria-label="Forecast views"></nav>
+  <div id="view"><div class="loading">Fetching live Open-Meteo models, NWS Pocatello AFD, and Wood River stations…</div></div>
+
+  <footer>
+    <span>America/Boise (MT) · Elevations ft MSL · Temps °F · Wind <span id="ft-unit">mph</span></span>
+    <span>For planning only. Check conditions at launch and official aviation weather. Pilot decides.</span>
+    <span>Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://www.weather.gov/pih/" target="_blank" rel="noopener">NWS PIH</a> · <a href="https://mesonet.agron.iastate.edu/" target="_blank" rel="noopener">IEM Mesonet</a></span>
+  </footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const TZ = 'America/Boise';
+  const FT_PER_M = 3.28084;
+  const SNAP_PREFIX = 'soarcast_forecast_v1_';
+  const nativeFetch = window.fetch.bind(window);
+
+  window.fetch = async function soarcastFetch(input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    const isApi = /api\.open-meteo\.com|ensemble-api\.open-meteo\.com|api\.weather\.gov|mesonet\.agron\.iastate\.edu|aviationweather\.gov/.test(url);
+    const opts = isApi ? Object.assign({}, init || {}, { cache: 'no-store' }) : init;
+    const res = await nativeFetch(input, opts);
+    if (res && res.headers && res.headers.get('X-Soarcast-From-Cache') === '1') state.fromCache = true;
+    return res;
+  };
+  const CLUB_EDGE_MPH = 12;
+  const CLUB_GUST_MPH = 18;
+  const GLASS_MIN_DIR = 230;
+  const GLASS_MAX_DIR = 310;
+
+  const SITES = {
+    sunpeak: {
+      id: 'sunpeak',
+      name: 'Sun Peak',
+      subtitle: 'Hike & Fly · Morning Sledder & XC',
+      lat: 43.7120,
+      lon: -114.3470,
+      elevFt: 7610,
+      lzFt: 6000,
+      lzName: 'Trail Creek / Ketchum (6,000 ft)',
+      valleyLat: 43.6800,
+      valleyLon: -114.3600,
+      valleyFt: 5853,
+      sector: '90–270° (E / S / W)',
+      note: '2:1 glide to LZ. Stands in valley wind midday; morning sledder & hike-and-fly XC. Avoid golf course & Trail Cr firing range.'
+    },
+    baldy: {
+      id: 'baldy',
+      name: 'Bald Mountain (Baldy)',
+      subtitle: 'Primary Mountain · Alabama Glass-Off & XC',
+      lat: 43.6550,
+      lon: -114.4092,
+      elevFt: 9150,
+      lzFt: 5700,
+      lzName: 'Bailout / Hulen Meadows (5,700 ft, 6.5:1)',
+      valleyLat: 43.6800,
+      valleyLon: -114.3600,
+      valleyFt: 5853,
+      sector: 'Alabama 230–310° (ideal 270°) · DD 60–200° · WS 330–60°',
+      note: 'SVP notice: Baldy lift access & Sun Valley property LZs currently restricted; obey uphill/access rules.'
+    },
+    woodriver: {
+      id: 'woodriver',
+      name: 'Wood River Point',
+      subtitle: 'Ketchum Reference (43.68N, 114.36W)',
+      lat: 43.6800,
+      lon: -114.3600,
+      elevFt: 5853,
+      lzFt: 5853,
+      lzName: 'Ketchum Valley Floor (5,853 ft)',
+      valleyLat: 43.6800,
+      valleyLon: -114.3600,
+      valleyFt: 5853,
+      sector: 'Valley + 12k Reference Point',
+      note: 'Standing Wood River forecast point used across SkySight, XCSkies, Windy, and Open-Meteo GATE runs.'
+    }
+  };
+
+  const MODELS = [
+    { key: 'hrrr',  label: 'HRRR',  om: 'ncep_hrrr_conus', days: 3, nearLead: true,  has650: true,  desc: '3 km CONUS · leads near-term (<24h)' },
+    { key: 'rrfs',  label: 'RRFS',  om: 'ncep_rrfs_conus', days: 3, nearLead: false, has650: false, desc: '3 km CONUS next-gen' },
+    { key: 'hrdps', label: 'HRDPS', om: 'gem_hrdps_continental', days: 3, nearLead: false, has650: true, desc: '2.5 km Canada & northern US · ~48h' },
+    { key: 'gfs',   label: 'GFS',   om: 'ncep_gfs_global', days: 7, nearLead: false, has650: true,  desc: 'NOAA Global 0.25°' },
+    { key: 'ecmwf', label: 'ECMWF', om: 'ecmwf_ifs025',    days: 7, nearLead: false, has650: false, desc: 'IFS 0.25° Global' },
+    { key: 'aifs',  label: 'AIFS',  om: 'ecmwf_aifs025_single', days: 7, nearLead: false, has650: false, desc: 'ECMWF AI 0.25° · 6-hourly native' },
+    { key: 'icon',  label: 'ICON',  om: 'icon_seamless',   days: 7, nearLead: false, has650: false, desc: 'DWD ICON Seamless' },
+    { key: 'gem',   label: 'GEM',   om: 'gem_seamless',    days: 7, nearLead: false, has650: true,  desc: 'CMC GEM Seamless' },
+    { key: 'aigfs', label: 'AIGFS', om: 'ncep_aigfs025',   days: 7, nearLead: false, has650: false, desc: 'NOAA AI GFS 0.25° · 6-hourly native' },
+    { key: 'hgefs', label: 'HGEFS', om: 'ncep_hgefs025_ensemble_mean', days: 7, nearLead: false, has650: false, desc: 'NOAA hybrid AI ensemble mean' },
+    { key: 'wn2',   label: 'WN2',   om: 'google_weathernext2_ensemble_mean', days: 7, nearLead: false, has650: false, ensemble: true, desc: 'Google WeatherNext 2 ensemble mean' }
+  ];
+
+  const TABS = [
+    { id: 'brief',    label: 'Brief' },
+    { id: 'hourly',   label: 'Hourly' },
+    { id: 'compare',  label: 'Models' },
+    { id: 'stations', label: 'Stations' },
+    { id: 'afd',      label: 'Full AFD' }
+  ];
+
+  const state = {
+    siteId: (localStorage.getItem('soarcast_site') || '') in SITES ? localStorage.getItem('soarcast_site') : 'sunpeak',
+    tab: (location.hash.replace('#','') || 'brief'),
+    dayIdx: 0,
+    modelKey: 'hrrr',
+    allHours: false,
+    unit: localStorage.getItem('soarcast_unit') === 'kt' ? 'kt' : 'mph',
+    fromCache: false,
+    offline: false,
+    fetchedAt: null,
+    models: {},
+    dates: [],
+    afd: null,
+    alerts: [],
+    stations: null,
+    av: null
+  };
+  if (!TABS.some(t => t.id === state.tab)) state.tab = 'brief';
+
+  const $ = id => document.getElementById(id);
+  const valid = n => typeof n === 'number' && Number.isFinite(n);
+
+  function fmtWind(mph) {
+    if (!valid(mph)) return '—';
+    const v = state.unit === 'kt' ? mph * 0.868976 : mph;
+    return String(Math.round(v));
+  }
+  function unitLabel() { return state.unit; }
+
+  function compass(deg) {
+    if (!valid(deg)) return '';
+    const dirs = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+    return dirs[Math.round(((deg % 360) + 360) % 360 / 22.5) % 16];
+  }
+
+  function arrowSvg(deg) {
+    if (!valid(deg)) return '';
+    const rot = Math.round((deg + 180) % 360);
+    return '<svg class="arr" viewBox="0 0 16 16" style="transform:rotate(' + rot + 'deg)" aria-hidden="true"><path d="M8 2 L12.2 13 L8 10.5 L3.8 13 Z" fill="currentColor"/></svg>';
+  }
+
+  function windClass(mph) {
+    if (!valid(mph)) return 'w-na';
+    if (mph <= 8) return 'w-calm';
+    if (mph <= CLUB_EDGE_MPH) return 'w-edge';
+    if (mph <= CLUB_GUST_MPH) return 'w-caut';
+    return 'w-high';
+  }
+
+  function windCellHtml(w) {
+    if (!w || !valid(w.spd)) return '<span class="w-na">—</span>';
+    const tip = Math.round(w.spd) + ' mph ' + (valid(w.dir) ? Math.round(w.dir) + '° ' + compass(w.dir) : '');
+    return '<span class="wcell ' + windClass(w.spd) + '" title="' + tip + '">' + arrowSvg(w.dir) + '<span>' + fmtWind(w.spd) + '</span></span>';
+  }
+
+  function fmtDateShort(isoDate) {
+    const d = new Date(isoDate + 'T12:00:00Z');
+    return d.toLocaleDateString('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' });
+  }
+  function fmtDateTab(isoDate) {
+    const d = new Date(isoDate + 'T12:00:00Z');
+    const wd = d.toLocaleDateString('en-US', { timeZone: TZ, weekday: 'short' });
+    const day = d.toLocaleDateString('en-US', { timeZone: TZ, day: 'numeric' });
+    return wd + ' ' + day;
+  }
+  function fmtClock(h) {
+    return (h % 12 || 12) + (h < 12 ? 'a' : 'p');
+  }
+  function fmtTimeMT(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d)) return iso;
+    return d.toLocaleString('en-US', { timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' MT';
+  }
+  function todayKeyMT() {
+    return new Date().toLocaleDateString('sv-SE', { timeZone: TZ });
+  }
+
+  function haversineMi(lat1, lon1, lat2, lon2) {
+    const R = 3958.8;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+
+  function interpAtFt(points, targetFt) {
+    const pts = points.filter(p => valid(p.zFt) && valid(p.spd)).sort((a,b) => a.zFt - b.zFt);
+    if (!pts.length) return null;
+    if (targetFt <= pts[0].zFt) return { spd: pts[0].spd, dir: pts[0].dir, temp: pts[0].temp };
+    if (targetFt >= pts[pts.length - 1].zFt) {
+      const last = pts[pts.length - 1];
+      return { spd: last.spd, dir: last.dir, temp: last.temp };
+    }
+    const ix = pts.findIndex(p => p.zFt >= targetFt);
+    if (ix <= 0) return { spd: pts[0].spd, dir: pts[0].dir, temp: pts[0].temp };
+    const a = pts[ix - 1], b = pts[ix];
+    const f = (targetFt - a.zFt) / (b.zFt - a.zFt);
+    const hasDir = valid(a.dir) && valid(b.dir);
+    let spd, dir = null;
+    if (hasDir) {
+      const ax = a.spd * Math.sin(a.dir * Math.PI / 180), ay = a.spd * Math.cos(a.dir * Math.PI / 180);
+      const bx = b.spd * Math.sin(b.dir * Math.PI / 180), by = b.spd * Math.cos(b.dir * Math.PI / 180);
+      const x = (1 - f) * ax + f * bx, y = (1 - f) * ay + f * by;
+      spd = Math.hypot(x, y);
+      dir = spd < 0.5 ? null : (Math.atan2(x, y) * 180 / Math.PI + 360) % 360;
+    } else {
+      spd = (1 - f) * a.spd + f * b.spd;
+    }
+    const temp = (valid(a.temp) && valid(b.temp)) ? (1 - f) * a.temp + f * b.temp : (valid(a.temp) ? a.temp : b.temp);
+    return { spd, dir, temp };
+  }
+
+  function computeThermals(valleyTempF, valleyDewF, valleyElevFt, profilePts) {
+    const lclFt = (valid(valleyTempF) && valid(valleyDewF))
+      ? Math.round(valleyElevFt + Math.max(0, valleyTempF - valleyDewF) * 227)
+      : null;
+
+    const pts = profilePts.filter(p => valid(p.zFt) && valid(p.temp) && p.zFt > valleyElevFt + 300).sort((a,b) => a.zFt - b.zFt);
+    let thermalTopFt = null;
+    if (valid(valleyTempF) && pts.length) {
+      const startT = valleyTempF + 2.0;
+      let prevZ = valleyElevFt, prevDiff = 2.0;
+      for (const p of pts) {
+        const parcelT = startT - ((p.zFt - valleyElevFt) / 1000) * 5.4;
+        const diff = parcelT - p.temp;
+        if (diff <= 0) {
+          const frac = prevDiff / (prevDiff - diff);
+          thermalTopFt = Math.round(prevZ + frac * (p.zFt - prevZ));
+          break;
+        }
+        prevZ = p.zFt;
+        prevDiff = diff;
+      }
+      if (thermalTopFt === null && prevDiff > 0) thermalTopFt = Math.round(pts[pts.length - 1].zFt);
+    }
+    if (valid(thermalTopFt) && valid(lclFt)) {
+      thermalTopFt = Math.min(thermalTopFt, lclFt + 500);
+    }
+    return { lclFt, thermalTopFt };
+  }
+
+  function buildOmUrl(site, m) {
+    const lats = [site.lat, site.valleyLat].join(',');
+    const lons = [site.lon, site.valleyLon].join(',');
+    const elevs = [Math.round(site.elevFt / FT_PER_M), Math.round(site.valleyFt / FT_PER_M)].join(',');
+    const pLevels = m.has650 ? [800, 700, 650, 600, 500] : [800, 700, 600, 500];
+    const aloftVars = pLevels.flatMap(p => [
+      'wind_speed_' + p + 'hPa',
+      'wind_direction_' + p + 'hPa',
+      'temperature_' + p + 'hPa',
+      'geopotential_height_' + p + 'hPa'
+    ]);
+    const hourly = [
+      'temperature_2m', 'dew_point_2m', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m',
+      'cloud_cover', 'precipitation', 'weather_code', 'cape',
+      ...aloftVars
+    ];
+    const q = new URLSearchParams({
+      latitude: lats,
+      longitude: lons,
+      elevation: elevs,
+      timezone: TZ,
+      temperature_unit: 'fahrenheit',
+      wind_speed_unit: 'mph',
+      forecast_days: String(m.days),
+      models: m.om,
+      hourly: hourly.join(',')
+    });
+    const base = m.ensemble
+      ? 'https://ensemble-api.open-meteo.com/v1/ensemble?'
+      : 'https://api.open-meteo.com/v1/forecast?';
+    return base + q.toString();
+  }
+
+  function parseModelData(raw, site, m) {
+    const arr = Array.isArray(raw) ? raw : [raw, raw];
+    const launch = arr[0];
+    const valley = arr[1] || arr[0];
+    const lh = launch && launch.hourly;
+    const vh = valley && valley.hourly;
+    if (!lh || !lh.time || !lh.time.length) throw new Error('Empty hourly data');
+
+    const pLevels = m.has650 ? [800, 700, 650, 600, 500] : [800, 700, 600, 500];
+    const rows = [];
+    const byDate = {};
+
+    for (let i = 0; i < lh.time.length; i++) {
+      const time = lh.time[i];
+      const date = time.slice(0, 10);
+      const hour = parseInt(time.slice(11, 13), 10);
+
+      const sfcSpd = lh.wind_speed_10m && lh.wind_speed_10m[i];
+      const sfcDir = lh.wind_direction_10m && lh.wind_direction_10m[i];
+      const sfcGust = lh.wind_gusts_10m && lh.wind_gusts_10m[i];
+      const valSpd = vh && vh.wind_speed_10m && vh.wind_speed_10m[i];
+      const valDir = vh && vh.wind_direction_10m && vh.wind_direction_10m[i];
+      const valGust = vh && vh.wind_gusts_10m && vh.wind_gusts_10m[i];
+      const valTemp = vh && vh.temperature_2m && vh.temperature_2m[i];
+      const valDew = vh && vh.dew_point_2m && vh.dew_point_2m[i];
+      const launchTemp = lh.temperature_2m && lh.temperature_2m[i];
+
+      if (!valid(valTemp) && !valid(sfcSpd) && !valid(lh.wind_speed_700hPa && lh.wind_speed_700hPa[i])) continue;
+
+      const col = [];
+      for (const p of pLevels) {
+        const zM = lh['geopotential_height_' + p + 'hPa'] && lh['geopotential_height_' + p + 'hPa'][i];
+        const spd = lh['wind_speed_' + p + 'hPa'] && lh['wind_speed_' + p + 'hPa'][i];
+        const dir = lh['wind_direction_' + p + 'hPa'] && lh['wind_direction_' + p + 'hPa'][i];
+        const temp = lh['temperature_' + p + 'hPa'] && lh['temperature_' + p + 'hPa'][i];
+        if (valid(zM) && valid(spd)) {
+          col.push({ p, zFt: zM * FT_PER_M, spd, dir, temp });
+        }
+      }
+      const profileWithSfc = [
+        { zFt: site.elevFt + 33, spd: sfcSpd, dir: sfcDir, temp: launchTemp },
+        ...col.filter(c => c.zFt > site.elevFt + 150)
+      ];
+
+      const wLaunch = valid(sfcSpd) ? { spd: sfcSpd, dir: sfcDir, temp: launchTemp } : interpAtFt(col, site.elevFt);
+      const wValley = { spd: valSpd, dir: valDir, temp: valTemp };
+      const w10k = interpAtFt(profileWithSfc, 10000);
+      const w12k = interpAtFt(profileWithSfc, 12000);
+      const w14k = interpAtFt(profileWithSfc, 14000);
+      const w18k = interpAtFt(profileWithSfc, 18000);
+
+      let lapse = null;
+      if (valid(valTemp) && w12k && valid(w12k.temp)) {
+        lapse = (valTemp - w12k.temp) / ((12000 - site.valleyFt) / 1000);
+      } else if (valid(valTemp) && w10k && valid(w10k.temp)) {
+        lapse = (valTemp - w10k.temp) / ((10000 - site.valleyFt) / 1000);
+      }
+      const inversion = (valid(valTemp) && w10k && valid(w10k.temp) && w10k.temp >= valTemp) ||
+                        (valid(launchTemp) && w10k && valid(w10k.temp) && w10k.temp >= launchTemp);
+
+      const th = computeThermals(valTemp, valDew, site.valleyFt, col);
+
+      const row = {
+        time, date, hour,
+        valTemp, valDew, launchTemp,
+        wValley, valGust,
+        wLaunch, sfcGust,
+        w10k, w12k, w14k, w18k,
+        cloud: lh.cloud_cover && lh.cloud_cover[i],
+        precip: lh.precipitation && lh.precipitation[i],
+        wcode: lh.weather_code && lh.weather_code[i],
+        cape: lh.cape && lh.cape[i],
+        lapse, inversion, lclFt: th.lclFt, thermalTopFt: th.thermalTopFt
+      };
+      rows.push(row);
+      (byDate[date] || (byDate[date] = [])).push(row);
+    }
+    return { ok: true, rows, byDate };
+  }
+
+  function median(arr) {
+    const v = arr.filter(valid).sort((a,b) => a - b);
+    if (!v.length) return null;
+    const mid = Math.floor(v.length / 2);
+    return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
+  }
+
+  function dirInWindow(deg, minD, maxD) {
+    if (!valid(deg)) return false;
+    const d = ((deg % 360) + 360) % 360;
+    if (minD <= maxD) return d >= minD && d <= maxD;
+    return d >= minD || d <= maxD;
+  }
+
+  function shiftDate(iso, deltaDays) {
+    const d = new Date(iso + 'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() + deltaDays);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function evaluateDay(date) {
+    const today = todayKeyMT();
+    const isNearTerm = date === today || date === shiftDate(today, 1);
+
+    const modelSummaries = [];
+    for (const m of MODELS) {
+      const md = state.models[m.key];
+      if (!md || !md.ok || !md.byDate[date] || !md.byDate[date].length) continue;
+      const rows = md.byDate[date];
+      const midday = rows.filter(r => r.hour >= 11 && r.hour <= 17);
+      const am = rows.filter(r => r.hour >= 7 && r.hour <= 10);
+      const eve = rows.filter(r => r.hour >= 16 && r.hour <= 20);
+
+      const mid12kVals = midday.map(r => r.w12k && r.w12k.spd).filter(valid);
+      const mid12kMed = median(mid12kVals);
+      const mid12kMax = mid12kVals.length ? Math.max(...mid12kVals) : null;
+      const mid10kMed = median(midday.map(r => r.w10k && r.w10k.spd));
+      const midLaunchMed = median(midday.map(r => r.wLaunch && r.wLaunch.spd));
+      const midValMed = median(midday.map(r => r.wValley && r.wValley.spd));
+      const midPrecipSum = midday.reduce((s, r) => s + (valid(r.precip) ? r.precip : 0), 0);
+      const dayPrecipSum = rows.reduce((s, r) => s + (valid(r.precip) ? r.precip : 0), 0);
+      const maxCloudMid = midday.length ? Math.max(...midday.map(r => valid(r.cloud) ? r.cloud : 0)) : null;
+      const avgCloudMid = midday.length ? midday.reduce((s, r) => s + (valid(r.cloud) ? r.cloud : 0), 0) / midday.length : null;
+      const maxCape = rows.length ? Math.max(...rows.map(r => valid(r.cape) ? r.cape : 0)) : 0;
+      const maxLapseRaw = midday.length ? Math.max(...midday.map(r => valid(r.lapse) ? r.lapse : -99)) : -99;
+      const maxTopRaw = midday.length ? Math.max(...midday.map(r => valid(r.thermalTopFt) ? r.thermalTopFt : 0)) : 0;
+      const lclVals = midday.map(r => r.lclFt).filter(valid);
+      const minLcl = lclVals.length ? Math.min(...lclVals) : null;
+      const tempVals = rows.map(r => r.valTemp).filter(valid);
+      const hiTemp = tempVals.length ? Math.max(...tempVals) : null;
+      const loTemp = tempVals.length ? Math.min(...tempVals) : null;
+
+      const am12kVals = am.map(r => r.w12k && r.w12k.spd).filter(valid);
+      const am12kMax = am12kVals.length ? Math.max(...am12kVals) : null;
+      const amLaunchVals = am.map(r => r.wLaunch && r.wLaunch.spd).filter(valid);
+      const amLaunchMax = amLaunchVals.length ? Math.max(...amLaunchVals) : null;
+      const amGustVals = am.map(r => r.sfcGust).filter(valid);
+      const amGustMax = amGustVals.length ? Math.max(...amGustVals) : null;
+      const amPrecip = am.reduce((s, r) => s + (valid(r.precip) ? r.precip : 0), 0);
+      const amInversion = am.some(r => r.inversion);
+
+      const eveInWindow = eve.filter(r => r.wLaunch && dirInWindow(r.wLaunch.dir, GLASS_MIN_DIR, GLASS_MAX_DIR) && valid(r.wLaunch.spd) && r.wLaunch.spd >= 4 && r.wLaunch.spd <= CLUB_EDGE_MPH && (!valid(r.sfcGust) || r.sfcGust <= CLUB_GUST_MPH));
+      const eve12kMed = median(eve.map(r => r.w12k && r.w12k.spd));
+      const evePrecip = eve.reduce((s, r) => s + (valid(r.precip) ? r.precip : 0), 0);
+      const repEve = eve.find(r => r.hour === 18) || eve[Math.floor(eve.length / 2)] || null;
+      const rep14 = rows.find(r => r.hour === 14) || midday[Math.floor(midday.length / 2)] || rows[0];
+
+      modelSummaries.push({
+        key: m.key, label: m.label, nearLead: m.nearLead,
+        mid12kMed, mid12kMax, mid10kMed, midLaunchMed, midValMed,
+        midPrecipSum, dayPrecipSum, maxCloudMid, avgCloudMid, maxCape,
+        maxLapse: maxLapseRaw > -50 ? maxLapseRaw : null,
+        maxTop: maxTopRaw > 0 ? maxTopRaw : null,
+        minLcl, hiTemp, loTemp,
+        am12kMax, amLaunchMax, amGustMax, amPrecip, amInversion,
+        eveInWindowCount: eveInWindow.length, eve12kMed, evePrecip, repEve, rep14
+      });
+    }
+
+    if (!modelSummaries.length) return null;
+
+    const lead = (isNearTerm && modelSummaries.find(s => s.key === 'hrrr')) || modelSummaries.find(s => s.key === 'gfs') || modelSummaries[0];
+    const all12k = modelSummaries.map(s => s.mid12kMed).filter(valid);
+    const min12k = all12k.length ? Math.min(...all12k) : null;
+    const max12k = all12k.length ? Math.max(...all12k) : null;
+    const spread12k = (valid(min12k) && valid(max12k)) ? max12k - min12k : 0;
+
+    const somePass12k = all12k.some(v => v <= CLUB_EDGE_MPH);
+    const someFail12k = all12k.some(v => v > CLUB_EDGE_MPH);
+    const isMystery = all12k.length >= 2 && ((somePass12k && someFail12k && spread12k >= 4) || (min12k <= 20 && spread12k >= 8) || spread12k >= 15);
+    const passCount = all12k.filter(v => v <= CLUB_EDGE_MPH).length;
+
+    let xc = { status: 'fail', label: 'OUT', reason: '' };
+    const lead12k = lead.mid12kMed;
+    const wetMid = lead.midPrecipSum >= 0.5 || modelSummaries.filter(s => s.midPrecipSum >= 1).length >= Math.ceil(modelSummaries.length / 2);
+    const highOd = lead.maxCape >= 800;
+    const weakLapse = valid(lead.maxLapse) && lead.maxLapse < 3.0;
+
+    if (!valid(lead12k)) {
+      xc = { status: 'myst', label: 'N/A', reason: '12k MSL wind data unavailable.' };
+    } else if (all12k.every(v => v > CLUB_EDGE_MPH)) {
+      xc = { status: 'fail', label: 'OUT', reason: '12k MSL exceeds 12 mph hard stop across all models (' + Math.round(min12k) + '–' + Math.round(max12k) + ' mph). XC is out.' };
+    } else if (wetMid) {
+      xc = { status: 'fail', label: 'OUT (WET)', reason: 'Midday precipitation forecast (' + lead.midPrecipSum.toFixed(1) + ' mm on ' + lead.label + ').' };
+    } else if (isMystery) {
+      const lean = lead12k <= CLUB_EDGE_MPH ? 'leans pass' : 'leans out';
+      xc = { status: 'myst', label: 'MYSTERY BAG', reason: 'Models disagree at 12k (' + Math.round(min12k) + '–' + Math.round(max12k) + ' mph; ' + passCount + '/' + all12k.length + ' ≤12 mph). ' + lead.label + (isNearTerm ? ' leads near-term and ' : ' ') + lean + ' (' + Math.round(lead12k) + ' mph). Lower the goal.' };
+    } else if (lead12k <= CLUB_EDGE_MPH) {
+      if (highOd) {
+        xc = { status: 'marg', label: 'OD RISK', reason: '12k light (' + Math.round(min12k) + '–' + Math.round(max12k) + ' mph), but CAPE ' + Math.round(lead.maxCape) + ' J/kg flags overdevelopment risk.' };
+      } else if (weakLapse) {
+        xc = { status: 'marg', label: 'STABLE', reason: '12k passes (' + Math.round(min12k) + '–' + Math.round(max12k) + ' mph), but airmass is stable (max lapse ' + lead.maxLapse.toFixed(1) + ' °F/kft) — limited thermal height.' };
+      } else {
+        xc = { status: 'pass', label: 'PASS', reason: 'All models ≤12 mph at 12k (' + Math.round(min12k) + '–' + Math.round(max12k) + ' mph), dry midday, usable lapse (' + (valid(lead.maxLapse) ? lead.maxLapse.toFixed(1) + ' °F/kft' : '—') + ').' };
+      }
+    } else {
+      xc = { status: 'fail', label: 'OUT', reason: lead.label + ' 12k midday ' + Math.round(lead12k) + ' mph exceeds 12 mph club edge.' };
+    }
+
+    let sledder = { status: 'fail', label: 'OUT', reason: '' };
+    if (!valid(lead.amLaunchMax) && !valid(lead.am12kMax)) {
+      sledder = { status: 'myst', label: 'N/A', reason: 'Morning window already passed or unavailable.' };
+    } else if (lead.amPrecip >= 0.3) {
+      sledder = { status: 'fail', label: 'OUT', reason: 'Morning precipitation (' + lead.amPrecip.toFixed(1) + ' mm on ' + lead.label + ').' };
+    } else if (valid(lead.amLaunchMax) && lead.amLaunchMax <= CLUB_EDGE_MPH && (!valid(lead.amGustMax) || lead.amGustMax <= CLUB_GUST_MPH) && (!valid(lead.am12kMax) || lead.am12kMax <= 15)) {
+      sledder = { status: 'pass', label: 'ON', reason: '07–10 MT light launch wind (max ' + Math.round(lead.amLaunchMax) + ' mph' + (valid(lead.amGustMax) ? ', gusts ' + Math.round(lead.amGustMax) : '') + '), dry' + (lead.amInversion ? ', morning inversion / smooth air' : '') + ' (' + lead.label + ').' };
+    } else if (valid(lead.amLaunchMax) && lead.amLaunchMax <= 15 && (!valid(lead.am12kMax) || lead.am12kMax <= 20)) {
+      sledder = { status: 'marg', label: 'MARGINAL', reason: '07–10 MT launch wind up to ' + Math.round(lead.amLaunchMax) + ' mph / 12k ' + (valid(lead.am12kMax) ? Math.round(lead.am12kMax) + ' mph' : '—') + ' (' + lead.label + '). Check launch.' };
+    } else {
+      sledder = { status: 'fail', label: 'OUT', reason: 'Morning wind too strong on ' + lead.label + ' (launch ' + (valid(lead.amLaunchMax) ? Math.round(lead.amLaunchMax) + ' mph' : '—') + ', 12k ' + (valid(lead.am12kMax) ? Math.round(lead.am12kMax) + ' mph' : '—') + ').' };
+    }
+
+    let glass = { status: 'fail', label: 'OUT', reason: '' };
+    const eveDir = lead.repEve && lead.repEve.wLaunch && lead.repEve.wLaunch.dir;
+    const eveSpd = lead.repEve && lead.repEve.wLaunch && lead.repEve.wLaunch.spd;
+    if (!lead.repEve) {
+      glass = { status: 'myst', label: 'N/A', reason: 'Evening window unavailable.' };
+    } else if (lead.evePrecip >= 0.3) {
+      glass = { status: 'fail', label: 'OUT', reason: 'Evening precipitation (' + lead.evePrecip.toFixed(1) + ' mm on ' + lead.label + ').' };
+    } else if (lead.eveInWindowCount >= 2 && (!valid(lead.eve12kMed) || lead.eve12kMed <= 16)) {
+      glass = { status: 'pass', label: 'ON', reason: 'Laminar W/SW evening flow (' + lead.eveInWindowCount + ' hrs in 230–310°, 4–12 mph; 6 PM ' + (valid(eveSpd) ? Math.round(eveSpd) + ' mph ' + compass(eveDir) : '—') + ') on ' + lead.label + '.' };
+    } else if (lead.eveInWindowCount >= 1) {
+      glass = { status: 'marg', label: 'SOFT', reason: 'Brief W/SW window (' + lead.eveInWindowCount + ' hr in 230–310°; 6 PM ' + (valid(eveSpd) ? Math.round(eveSpd) + ' mph ' + compass(eveDir) : '—') + ') on ' + lead.label + '.' };
+    } else {
+      const dirTxt = valid(eveDir) ? Math.round(eveDir) + '° ' + compass(eveDir) : 'variable';
+      const spdTxt = valid(eveSpd) ? Math.round(eveSpd) + ' mph' : '—';
+      glass = { status: 'fail', label: 'OUT', reason: 'No sustained 230–310° glass-off flow (6 PM ' + spdTxt + ' ' + dirTxt + ' on ' + lead.label + ').' };
+    }
+
+    return {
+      date, isNearTerm, lead, modelSummaries,
+      min12k, max12k, spread12k, isMystery, passCount, total12k: all12k.length,
+      xc, sledder, glass,
+      hiTemp: lead.hiTemp, loTemp: lead.loTemp
+    };
+  }
+
+
+  /* ===== NOAA / NWS primary products: PIH AFD + KSUN aviation ===== */
+  const NWS_H = { 'Accept': 'application/geo+json' };
+  const KT_TO_MPH = 1.15078;
+
+  function fmtZuluMT(ddhhmm, refMs) {
+    // ddHHMM (UTC) -> Date, choosing the month nearest refMs
+    const dd = +ddhhmm.slice(0, 2), hh = +ddhhmm.slice(2, 4), mm = +ddhhmm.slice(4, 6);
+    const ref = new Date(refMs || Date.now());
+    let best = null;
+    for (const off of [-1, 0, 1]) {
+      const d = new Date(Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth() + off, dd, hh, mm));
+      if (!best || Math.abs(d - ref) < Math.abs(best - ref)) best = d;
+    }
+    return best;
+  }
+  function fmtDT(d, withDay) {
+    if (!d || isNaN(d)) return '—';
+    return d.toLocaleString('en-US', { timeZone: TZ, weekday: withDay ? 'short' : undefined, hour: 'numeric', minute: '2-digit' }) + ' MT';
+  }
+  function fmtDTDay(d) {
+    if (!d || isNaN(d)) return '—';
+    return d.toLocaleString('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' MT';
+  }
+
+  const WX_DESC = {'-':'light ','+':'heavy ','VC':'in vicinity '};
+  const WX_PH = {MI:'shallow ',PR:'partial ',BC:'patches of ',DR:'low drifting ',BL:'blowing ',SH:'showers of ',TS:'thunderstorm ',FZ:'freezing '};
+  const WX_W = {DZ:'drizzle',RA:'rain',SN:'snow',SG:'snow grains',IC:'ice crystals',PL:'ice pellets',GR:'hail',GS:'small hail',UP:'unknown precip',
+    BR:'mist',FG:'fog',FU:'smoke',VA:'volcanic ash',DU:'dust',SA:'sand',HZ:'haze',PY:'spray',PO:'dust whirls',SQ:'squalls',FC:'funnel cloud',SS:'sandstorm',DS:'dust storm'};
+  function decodeWxToken(tok) {
+    let s = tok, out = '';
+    if (s.startsWith('-') || s.startsWith('+')) { out += WX_DESC[s[0]]; s = s.slice(1); }
+    else if (s.startsWith('VC')) { out += 'in vicinity '; s = s.slice(2); }
+    const parts = [];
+    while (s.length >= 2) { const c = s.slice(0, 2); parts.push(WX_PH[c] || WX_W[c] || c); s = s.slice(2); }
+    if (tok.replace(/^[-+]/, '') === 'VCSH') return 'showers in the vicinity';
+    return (out + parts.join('')).trim();
+  }
+  const CLOUD_W = {SKC:'Clear',CLR:'Clear',NSC:'No significant cloud',NCD:'No cloud detected',FEW:'Few clouds',SCT:'Scattered clouds',BKN:'Broken',OVC:'Overcast',VV:'Vertical visibility'};
+
+  function decodeMetarBody(tokens) {
+    // tokens after station/time; returns plain-language fields
+    const r = { wind: '', vis: '', wx: [], sky: [], temp: '', dew: '', alt: '', raw: tokens.join(' ') };
+    let i = 0;
+    for (; i < tokens.length; i++) {
+      const t = tokens[i];
+      if (t === 'RMK') break;
+      let m;
+      if ((m = t.match(/^(VRB|\d{3})(\d{2,3})(?:G(\d{2,3}))?(KT|MPS)$/))) {
+        const k = m[4] === 'MPS' ? 1.94384 : 1;
+        const spd = Math.round(+m[2] * k), gust = m[3] ? Math.round(+m[3] * k) : null;
+        const dirTxt = m[1] === 'VRB' ? 'variable direction' : (spd === 0 ? '' : 'from ' + compass(+m[1]) + ' (' + m[1] + '°)');
+        r.wind = spd === 0 && m[1] !== 'VRB' ? 'Calm' : spd + ' kt (' + Math.round(spd * KT_TO_MPH) + ' mph) ' + dirTxt + (gust ? ', gusting ' + gust + ' kt (' + Math.round(gust * KT_TO_MPH) + ' mph)' : '');
+        r.windKt = spd; r.gustKt = gust;
+        if (tokens[i + 1] && /^\d{3}V\d{3}$/.test(tokens[i + 1])) { r.wind += ', varying ' + tokens[i + 1].replace('V', '° to ') + '°'; i++; }
+        continue;
+      }
+      if ((m = t.match(/^(M|P)?(\d+)?(?:\/(\d+))?SM$/)) || ((t === 'M1/4SM'))) {
+        r.vis = t.replace('SM', ' SM').replace(/^P/, 'more than ').replace(/^M(?=\d)/, 'less than ');
+        continue;
+      }
+      if (/^\d\/\dSM$/.test(t) && /^\d$/.test(tokens[i - 1] || '')) { r.vis = tokens[i - 1] + ' ' + t.replace('SM', ' SM'); continue; }
+      if ((m = t.match(/^(SKC|CLR|NSC|NCD|FEW|SCT|BKN|OVC|VV)(\d{3})?(CB|TCU)?$/))) {
+        const base = m[2] ? (+m[2] * 100).toLocaleString() + ' ft AGL' : '';
+        r.sky.push(CLOUD_W[m[1]] + (base ? ' at ' + base : '') + (m[3] ? ' (' + m[3] + ')' : ''));
+        if ((m[1] === 'BKN' || m[1] === 'OVC' || m[1] === 'VV') && m[2] && r.ceilFt == null) r.ceilFt = +m[2] * 100;
+        continue;
+      }
+      if ((m = t.match(/^(M?\d{2})\/(M?\d{2})?$/))) {
+        const c = x => x == null || x === '' ? null : (x[0] === 'M' ? -+x.slice(1) : +x);
+        const tc = c(m[1]), dc = c(m[2]);
+        r.temp = tc == null ? '' : Math.round(tc * 9 / 5 + 32) + '°F (' + tc + '°C)';
+        r.dew = dc == null ? '' : Math.round(dc * 9 / 5 + 32) + '°F (' + dc + '°C)';
+        continue;
+      }
+      if ((m = t.match(/^A(\d{4})$/))) { r.alt = (+m[1] / 100).toFixed(2) + ' inHg'; continue; }
+      if (/^[-+]?[A-Z]{2,}$/.test(t) || /^(VC|[-+])[A-Z]+$/.test(t)) {
+        if (/^(AUTO|COR|AO1|AO2|NOSPECI)$/.test(t)) continue;
+        r.wx.push(decodeWxToken(t));
+        continue;
+      }
+    }
+    return r;
+  }
+
+  function flightCat(visTok, ceilFt) {
+    let vis = null;
+    if (visTok) {
+      const s = visTok.replace(/ SM$/, '').replace('more than ', '').replace('less than ', '');
+      const p = s.split(' ').map(x => x.includes('/') ? (+x.split('/')[0]) / (+x.split('/')[1]) : +x);
+      vis = p.reduce((a, b) => a + b, 0);
+      if (/less than/.test(visTok)) vis -= 0.01;
+    }
+    const c = ceilFt == null ? 99999 : ceilFt;
+    if ((vis != null && vis < 1) || c < 500) return 'LIFR';
+    if ((vis != null && vis < 3) || c < 1000) return 'IFR';
+    if ((vis != null && vis <= 5) || c <= 3000) return 'MVFR';
+    return 'VFR';
+  }
+
+  function parseTaf(raw, issueIso) {
+    const text = raw.replace(/\s+/g, ' ').replace(/=$/, '').trim();
+    const toks = text.split(' ');
+    const issue = new Date(issueIso);
+    const out = { raw: raw.trim(), station: '', issuedZ: '', valid: '', groups: [], amended: /\bAMD\b/.test(text), corrected: /\bCOR\b/.test(text) };
+    let cur = null;
+    const startGroup = (label, from, to) => { cur = { label, from, to, tokens: [] }; out.groups.push(cur); };
+    startGroup('BASE', null, null);
+    for (let i = 0; i < toks.length; i++) {
+      const t = toks[i];
+      if (t === 'TAF' || t === 'AMD' || t === 'COR') continue;
+      if (/^K[A-Z0-9]{3}$/.test(t) && !out.station) { out.station = t; continue; }
+      if (/^\d{6}Z$/.test(t) && !out.issuedZ) { out.issuedZ = t; continue; }
+      let m;
+      if ((m = t.match(/^(\d{4})\/(\d{4})$/)) && !out.valid) {
+        out.validFrom = fmtZuluMT(m[1] + '00', +issue); out.validTo = fmtZuluMT(m[2] + '00', +out.validFrom + 86400000);
+        out.valid = t; cur.from = out.validFrom; continue;
+      }
+      if ((m = t.match(/^FM(\d{6})$/))) { startGroup('FM', fmtZuluMT(m[1], +issue), null); continue; }
+      if (/^(TEMPO|BECMG)$/.test(t) && (m = (toks[i + 1] || '').match(/^(\d{4})\/(\d{4})$/))) {
+        const f = fmtZuluMT(m[1] + '00', +issue); const to = fmtZuluMT(m[2] + '00', +f + 3600000);
+        startGroup(t, f, to); i++; continue;
+      }
+      if ((m = t.match(/^PROB(\d{2})$/))) {
+        let f = null, to = null, label = 'PROB' + m[1];
+        if (/^TEMPO$/.test(toks[i + 1] || '')) { label += ' TEMPO'; i++; }
+        if ((m = (toks[i + 1] || '').match(/^(\d{4})\/(\d{4})$/))) { f = fmtZuluMT(m[1] + '00', +issue); to = fmtZuluMT(m[2] + '00', +f + 3600000); i++; }
+        startGroup(label, f, to); continue;
+      }
+      cur.tokens.push(t);
+    }
+    // end times for BASE / FM groups = next BASE/FM start or valid end
+    const mains = out.groups.filter(g => g.label === 'BASE' || g.label === 'FM');
+    mains.forEach((g, idx) => { g.to = idx + 1 < mains.length ? mains[idx + 1].from : out.validTo; });
+    out.groups.forEach(g => { g.dec = decodeMetarBody(g.tokens); g.cat = flightCat(g.dec.vis, g.dec.ceilFt); });
+    return out;
+  }
+
+  async function fetchAviation() {
+    const av = { metar: null, taf: null, sigmet: null };
+    // METAR: NWS station observations (CORS-open). aviationweather.gov JSON is tried first but sends no CORS header.
+    try {
+      let raw = null, src = '';
+      try {
+        const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
+        const r0 = await fetch('https://aviationweather.gov/api/data/metar?ids=KSUN&format=json', { signal: ctl.signal });
+        clearTimeout(tm);
+        if (r0.ok) { const j = await r0.json(); if (j && j[0] && j[0].rawOb) { raw = j[0].rawOb; src = 'aviationweather.gov'; av.metarCat = j[0].fltCat; } }
+      } catch (e) { /* CORS or network: fall back */ }
+      let iem = null;
+      try {
+        const ri = await fetch('https://mesonet.agron.iastate.edu/api/1/currents.json?station=SUN&network=ID_ASOS');
+        if (ri.ok) { const ij = await ri.json(); const d0 = ij.data && ij.data[0]; if (d0 && d0.raw && /KSUN/.test(d0.raw)) iem = d0; }
+      } catch (e) { /* ignore */ }
+      const r = await fetch('https://api.weather.gov/stations/KSUN/observations?limit=4', { headers: NWS_H }).catch(() => null);
+      if ((!r || !r.ok) && !iem && !raw) throw new Error('NWS observations ' + (r ? 'HTTP ' + r.status : 'failed') + '; IEM unavailable');
+      if (!r.ok) throw new Error('NWS observations HTTP ' + r.status);
+      const j = r && r.ok ? await r.json() : { features: [] };
+      const obs = (j.features || []).map(f => f.properties).filter(p => p.rawMessage);
+      if (!raw) {
+        const cands = [];
+        if (obs.length) cands.push({ raw: obs[0].rawMessage, src: 'NWS api.weather.gov station observations' });
+        if (iem) cands.push({ raw: iem.raw, src: 'Iowa Environmental Mesonet ASOS feed (NWS METAR)' });
+        if (!cands.length) throw new Error('No KSUN observation with METAR text');
+        const tOf = c => { const mm = c.raw.match(/(\d{6})Z/); return mm ? +fmtZuluMT(mm[1], Date.now()) : 0; };
+        cands.sort((a, b) => tOf(b) - tOf(a));
+        raw = cands[0].raw.replace(/^METAR\s+/, ''); src = cands[0].src;
+        if (!/^METAR/.test(raw)) raw = 'METAR ' + raw;
+      }
+      const m = raw.match(/(\d{6})Z/);
+      const t = m ? fmtZuluMT(m[1], Date.now()) : null;
+      const toks = raw.replace(/^METAR\s+|^SPECI\s+/, '').split(/\s+/).slice(2);
+      const dec = decodeMetarBody(toks);
+      av.metar = { ok: true, raw: raw.trim(), time: t, dec, src, cat: av.metarCat || flightCat(dec.vis, dec.ceilFt),
+        recent: obs.slice(0, 4).map(p => ({ t: new Date(p.timestamp), raw: p.rawMessage })) };
+    } catch (err) { av.metar = { ok: false, error: String(err) }; }
+
+    // TAF: NWS text products for SUN (CORS-open), issued by WFO Pocatello
+    try {
+      const l = await fetch('https://api.weather.gov/products/types/TAF/locations/SUN', { headers: NWS_H });
+      if (!l.ok) throw new Error('TAF list HTTP ' + l.status);
+      const lj = await l.json();
+      const latest = lj['@graph'] && lj['@graph'][0];
+      if (!latest) throw new Error('No TAF issued for KSUN');
+      const p = await fetch('https://api.weather.gov/products/' + latest.id, { headers: NWS_H });
+      if (!p.ok) throw new Error('TAF product HTTP ' + p.status);
+      const pj = await p.json();
+      const txt = pj.productText || '';
+      const body = txt.slice(txt.search(/\bTAF\b/)).trim();
+      if (!/KSUN/.test(body)) throw new Error('TAF product did not contain KSUN');
+      av.taf = { ok: true, issued: pj.issuanceTime, office: pj.issuingOffice, parsed: parseTaf(body, pj.issuanceTime), src: 'NWS api.weather.gov TAF products (SUN)' };
+    } catch (err) { av.taf = { ok: false, error: String(err) }; }
+
+    // SIGMETs: Salt Lake City FIR non-convective series via NWS text products (CORS-open)
+    try {
+      const series = ['N', 'U', 'V', 'W', 'X', 'Y'];
+      const now = Date.now();
+      const res = await Promise.all(series.map(async s => {
+        const l = await fetch('https://api.weather.gov/products/types/WS5/locations/' + s, { headers: NWS_H });
+        if (!l.ok) throw new Error('SIGMET list HTTP ' + l.status);
+        const g = (await l.json())['@graph'] || [];
+        if (!g.length) return null;
+        const p = await fetch('https://api.weather.gov/products/' + g[0].id, { headers: NWS_H });
+        if (!p.ok) return null;
+        const pj = await p.json();
+        return { issued: pj.issuanceTime, text: pj.productText || '' };
+      }));
+      const active = [], checked = [];
+      res.filter(Boolean).forEach(x => {
+        const t = x.text;
+        const cancel = /CANCEL SIGMET/.test(t);
+        const vm = t.match(/VALID UNTIL (\d{6})/);
+        const until = vm ? fmtZuluMT(vm[1], new Date(x.issued).getTime() + 3600000) : null;
+        const sm = t.match(/SIGMET ([A-Z]+ \d+)/);
+        const states = (t.split('\n').map(l => l.trim()).find((l, i, a) => i > 0 && /^[A-Z]{2}( [A-Z]{2})*( AND CSTL WTRS)?$/.test(l)) || '');
+        const valid = !cancel && until && +until > now;
+        checked.push({ name: sm ? sm[1] : '?', valid, cancel, until, states });
+        if (valid && /\bID\b/.test(states)) active.push({ name: sm ? sm[1] : 'SIGMET', until, issued: x.issued, states, text: t.replace(/^\s*\d{3}\s*\n/, '').trim() });
+      });
+      av.sigmet = { ok: true, active, checked };
+    } catch (err) { av.sigmet = { ok: false, error: String(err) }; }
+    state.av = av;
+  }
+
+  function reflowAfd(body) {
+    const paras = body.replace(/\r/g, '').split(/\n\s*\n/);
+    return paras.map(p => {
+      const lines = p.split('\n').map(l => l.trim()).filter(Boolean);
+      const out = [];
+      lines.forEach(l => {
+        if (/^[-*] /.test(l) || !out.length) out.push(l);
+        else {
+          const prev = out[out.length - 1];
+          out[out.length - 1] = /[A-Za-z0-9]-$/.test(prev) ? prev + l : prev + ' ' + l;
+        }
+      });
+      return out;
+    }).filter(a => a.length);
+  }
+
+  const uiOpen = {};
+  function det(key, cls, label, inner) {
+    return '<details class="' + cls + '" data-det="' + key + '"' + (uiOpen[key] ? ' open' : '') + '><summary>' + label + '</summary>' + inner + '</details>';
+  }
+  function parasHtml(paras, boldLead) {
+    return paras.map(lines => lines.length && /^[-*] /.test(lines[0])
+      ? '<ul>' + lines.map(l => {
+          let t = l.replace(/^[-*] /, '');
+          if (boldLead) {
+            const c = t.indexOf(': ');
+            if (c > 0 && c < 90) return '<li><b class="km-h">' + esc(t.slice(0, c)) + ':</b>' + esc(t.slice(c + 1)) + '</li>';
+          }
+          return '<li>' + esc(t) + '</li>';
+        }).join('') + '</ul>'
+      : '<p>' + lines.map(esc).join('<br>') + '</p>').join('');
+  }
+  function catClsOf(c) { return c === 'VFR' ? 'pass' : (c === 'MVFR' ? 'marg' : 'fail'); }
+  function shortTafWhen(g) {
+    const f = g.from, t = g.to;
+    const day = d => d.toLocaleDateString('en-US', { timeZone: TZ, weekday: 'short' });
+    const hm = d => {
+      const s = d.toLocaleString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true });
+      return s.replace(':00', '').replace(' AM', 'a').replace(' PM', 'p');
+    };
+    const sameDay = day(f) === day(t);
+    return day(f) + ' ' + hm(f) + '–' + (sameDay ? '' : day(t) + ' ') + hm(t);
+  }
+
+  function renderPrimaryPanel() {
+    // --- AFD (distilled: key messages open, rest behind expander) ---
+    let afdHtml;
+    if (!state.afd) afdHtml = '<div class="loading">Loading NWS Pocatello AFD…</div>';
+    else if (!state.afd.ok) afdHtml = '<div class="errbox">NWS Pocatello (PIH) Area Forecast Discussion unavailable: ' + esc(state.afd.error) + '</div>';
+    else {
+      const secs = state.afd.sections;
+      const kmIdx = secs.findIndex(x => /KEY MESSAGES/i.test(x.title));
+      const km = kmIdx >= 0 ? secs[kmIdx] : null;
+      const rest = secs.filter((x, i) => i !== kmIdx);
+      const hdrLines = state.afd.text.split('\n').map(l => l.trim()).filter(l => /\b(MST|MDT)\b/.test(l));
+      afdHtml = '<div class="pp-h"><div><div class="pp-kicker">Primary · NOAA / NWS</div><h2>Area Forecast Discussion · Pocatello</h2>' +
+        '<div class="sub">Wood River Valley &amp; central mountains' + (hdrLines[0] ? ' · issued ' + esc(hdrLines[0]) : '') + '</div></div></div>' +
+        (km ? '<div class="afd-block"><h3>Key messages</h3>' + parasHtml(reflowAfd(km.body), true) + '</div>'
+            : '<div class="afd-block"><h3>' + esc(secs[0].title.replace(/\.\.\.$/, '')) + '</h3>' + parasHtml(reflowAfd(secs[0].body), false) + '</div>') +
+        (km && rest.length ? det('afdFull', 'full-disc', 'Full discussion',
+          rest.map(sec => '<div class="afd-block' + (/^AVIATION/i.test(sec.title) ? ' afd-av' : '') + '"><h3>' + esc(sec.title.replace(/\.\.\.$/, '')) + '</h3>' + parasHtml(reflowAfd(sec.body), false) + '</div>').join('')) :
+          (!km && rest.length > 1 ? det('afdFull', 'full-disc', 'Full discussion', rest.slice(1).map(sec => '<div class="afd-block"><h3>' + esc(sec.title.replace(/\.\.\.$/, '')) + '</h3>' + parasHtml(reflowAfd(sec.body), false) + '</div>').join('')) : '')) +
+        '<div class="sub" style="margin-top:6px"><a href="https://forecast.weather.gov/product.php?site=PIH&product=AFD&issuedby=PIH" target="_blank" rel="noopener" style="color:var(--accent)">NWS PIH AFD source ↗</a></div>';
+    }
+
+    // --- Aviation (distilled) ---
+    const av = state.av;
+    let metarHtml, tafHtml, sigHtml;
+    if (!av) { metarHtml = tafHtml = sigHtml = '<div class="loading">Loading KSUN aviation weather…</div>'; }
+    else {
+      const mt = av.metar;
+      if (!mt.ok) metarHtml = '<div class="errbox">KSUN METAR unavailable: ' + esc(mt.error) + '</div>';
+      else {
+        const d = mt.dec;
+        const sky = d.sky.length ? d.sky.join('; ').replace(/ clouds/g, '') : '—';
+        metarHtml = '<div class="av-sub"><div class="av-sub-h"><b>KSUN METAR</b><span class="tag ' + catClsOf(mt.cat) + '">' + esc(mt.cat) + '</span><span class="sub">' + fmtDT(mt.time, true) + ' · Hailey</span></div>' +
+          '<div class="metar-line">' +
+          '<span><b>Wind</b> ' + esc(d.wind || '—') + '</span>' +
+          '<span><b>Vis</b> ' + esc(d.vis || '—') + '</span>' +
+          (d.wx.length ? '<span><b>Wx</b> ' + esc(d.wx.join(', ')) + '</span>' : '') +
+          '<span><b>Sky</b> ' + esc(sky) + '</span>' +
+          '<span><b>T/Td</b> ' + esc((d.temp || '—') + ' / ' + (d.dew || '—')) + '</span>' +
+          '<span><b>Alt</b> ' + esc(d.alt || '—') + '</span>' +
+          '</div>' +
+          det('metarRaw', 'raw', 'Raw METAR' + (mt.recent && mt.recent.length > 1 ? ' &amp; recent obs' : ''), '<pre>' + esc(mt.raw) + '</pre>' +
+            (mt.recent && mt.recent.length > 1 ? '<pre>' + mt.recent.map(o => fmtDT(o.t, true) + '  ' + o.raw).join('\n') + '</pre>' : '')) +
+          '</div>';
+      }
+      const tf = av.taf;
+      if (!tf.ok) tafHtml = '<div class="errbox">KSUN TAF unavailable: ' + esc(tf.error) + '</div>';
+      else {
+        const p = tf.parsed;
+        const rows = p.groups.map(g => {
+          const d = g.dec;
+          const cond = g.label !== 'BASE' && g.label !== 'FM';
+          const kind = g.label === 'BASE' ? '' : (g.label === 'FM' ? 'FM ' : (g.label === 'BECMG' ? 'BECMG ' : (g.label.startsWith('PROB') ? g.label.replace(' TEMPO', '').replace('PROB', 'PROB') + '% ' : 'TEMPO ')));
+          const sky = d.sky.length ? d.sky.join('; ').replace(/ clouds/g, '') : '—';
+          return '<div class="taf-c' + (cond ? ' cond' : '') + '">' +
+            '<div class="tc-body"><span class="tc-when">' + esc(kind) + esc(shortTafWhen(g)) + '</span> <span class="tag ' + catClsOf(g.cat) + '">' + g.cat + '</span> · ' + esc(d.wind || '—') + ' · vis ' + esc(d.vis || '—') + (d.wx.length ? ' · ' + esc(d.wx.join(', ')) : '') + ' · ' + esc(sky) + '</div>' +
+            '</div>';
+        }).join('');
+        tafHtml = '<div class="av-sub"><div class="av-sub-h"><b>KSUN TAF</b>' + (p.amended ? '<span class="tag marg">Amended</span>' : '') + '<span class="sub">issued ' + fmtTimeMT(tf.issued) + '</span></div>' +
+          '<div class="taf-compact">' + rows + '</div>' +
+          det('tafRaw', 'raw', 'Raw TAF &amp; notes', '<pre>' + esc(p.raw) + '</pre><div class="sub">Cloud bases are ft AGL at KSUN (field 5,318 ft MSL). Flight category is computed from ceiling and visibility. Valid ' + fmtDTDay(p.validFrom) + ' → ' + fmtDTDay(p.validTo) + '. Source: ' + esc(tf.src) + '</div>') +
+          '</div>';
+      }
+      const sg = av.sigmet;
+      if (!sg || !sg.ok) sigHtml = '<div class="av-sub"><div class="sig-line"><b>SIGMETs</b><span class="sub">check unavailable' + (sg && sg.error ? ': ' + esc(sg.error) : '') + '</span></div></div>';
+      else if (sg.active.length) {
+        sigHtml = '<div class="av-sub sig"><div class="sig-line"><span><span class="tag fail">ACTIVE</span> ' + sg.active.map(s => '<b>SIGMET ' + esc(s.name) + '</b> until ' + fmtDT(s.until, true) + ' (' + esc(s.states) + ')').join('; ') + '</span></div>' +
+          det('sigRaw', 'raw', 'SIGMET text', sg.active.map(s => '<pre>' + esc(s.text) + '</pre>').join('')) + '</div>';
+      } else {
+        sigHtml = '<div class="av-sub"><div class="sig-line"><span><span class="tag pass">NONE</span> No active SIGMET listing Idaho.</span></div></div>';
+      }
+      sigHtml += '<div class="sub src">AIRMETs not shown (aviationweather.gov blocks local pages). Check official aviation weather before flying.</div>';
+    }
+    const avHtml = '<div class="pp-h"><div><div class="pp-kicker">Primary · Aviation forecast</div><h2>KSUN Aviation · METAR, TAF, SIGMET</h2></div></div>' + metarHtml + tafHtml + sigHtml;
+
+    return '<section class="primary-panel" aria-label="NOAA discussion and aviation forecast">' +
+      '<div class="pp-col pp-afd">' + afdHtml + '</div>' +
+      '<div class="pp-col pp-av">' + avHtml + '</div>' +
+      '</section>';
+  }
+
+  function parseAfdSections(text) {
+    const matches = [...text.matchAll(/^\.([A-Z0-9 /()-]+)\.\.\./gm)];
+    if (!matches.length) return [{ title: 'Full Discussion', body: text.trim() }];
+    const out = [];
+    for (let i = 0; i < matches.length; i++) {
+      const start = matches[i].index;
+      const end = i + 1 < matches.length ? matches[i + 1].index : text.length;
+      const title = matches[i][1].trim();
+      const body = text.slice(start, end).replace(/^\.[A-Z0-9 /()-]+\.\.\.\s*/, '').replace(/\$\$[\s\S]*$/, '').replace(/&&\s*$/, '').trim();
+      if (body) out.push({ title, body });
+    }
+    return out;
+  }
+
+  async function fetchNws(site) {
+    const headers = { 'Accept': 'application/geo+json' };
+    try {
+      const [afdListRes, alertRes] = await Promise.all([
+        fetch('https://api.weather.gov/products/types/AFD/locations/PIH', { headers }),
+        fetch('https://api.weather.gov/alerts/active?point=' + site.lat.toFixed(4) + ',' + site.lon.toFixed(4), { headers })
+      ]);
+
+      if (alertRes.ok) {
+        const aj = await alertRes.json();
+        state.alerts = (aj.features || []).map(f => ({
+          event: f.properties && f.properties.event,
+          headline: f.properties && f.properties.headline,
+          severity: f.properties && f.properties.severity,
+          expires: f.properties && f.properties.expires
+        }));
+      } else {
+        state.alerts = [];
+      }
+
+      if (!afdListRes.ok) throw new Error('AFD list HTTP ' + afdListRes.status);
+      const list = await afdListRes.json();
+      const latest = list['@graph'] && list['@graph'][0];
+      if (!latest || !latest.id) throw new Error('No PIH AFD product found');
+      const prodRes = await fetch('https://api.weather.gov/products/' + latest.id, { headers });
+      if (!prodRes.ok) throw new Error('AFD product HTTP ' + prodRes.status);
+      const prod = await prodRes.json();
+      const text = prod.productText || '';
+      const sections = parseAfdSections(text);
+      state.afd = { ok: true, issued: prod.issuanceTime, text, sections };
+    } catch (err) {
+      state.afd = { ok: false, error: String(err) };
+    }
+  }
+
+  async function fetchStations(site) {
+    try {
+      let res = null, lastErr = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          res = await fetch('https://mesonet.agron.iastate.edu/api/1/currents.json?network=ID_ASOS&minutes=180', { cache: 'no-store' });
+          if (res.ok) break;
+          lastErr = new Error('IEM HTTP ' + res.status); res = null;
+        } catch (e) { lastErr = e; res = null; }
+        await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+      }
+      if (!res) throw lastErr || new Error('IEM unavailable');
+      const j = await res.json();
+      const rows = (j.data || [])
+        .map(s => ({
+          id: s.station,
+          name: s.name,
+          lat: s.lat,
+          lon: s.lon,
+          distMi: haversineMi(site.lat, site.lon, s.lat, s.lon),
+          validUtc: s.utc_valid,
+          tmpf: valid(s.tmpf) ? s.tmpf : null,
+          dwpf: valid(s.dwpf) ? s.dwpf : null,
+          mph: valid(s.sknt) ? s.sknt * 1.15078 : null,
+          gustMph: valid(s.gust) ? s.gust * 1.15078 : null,
+          dir: valid(s.drct) ? s.drct : null,
+          alti: valid(s.alti) ? s.alti : null,
+          sky: [s.skyc1, s.skyc2].filter(Boolean).join(' ')
+        }))
+        .filter(s => s.distMi <= 95)
+        .sort((a, b) => a.distMi - b.distMi);
+      state.stations = { ok: true, list: rows };
+    } catch (err) {
+      state.stations = { ok: false, error: String(err), list: [] };
+    }
+  }
+
+  function fmtFetched(d) {
+    if (!d || isNaN(d)) return 'an earlier time';
+    return d.toLocaleString('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' MT';
+  }
+
+  function setOfflineBanner(kind) {
+    const el = $('offline-banner');
+    if (!el) return;
+    if (!kind) {
+      el.hidden = true;
+      el.textContent = '';
+      return;
+    }
+    const when = fmtFetched(state.fetchedAt);
+    el.hidden = false;
+    if (kind === 'refreshing') {
+      el.innerHTML = '<b>Last forecast</b> fetched ' + when + ' · refreshing live data…';
+    } else {
+      el.innerHTML = '<b>Offline</b> · showing forecast fetched ' + when + '. Live data will reload when a network is available.';
+    }
+  }
+
+  function reviveDates(snap) {
+    if (snap.fetchedAt) snap.fetchedAt = new Date(snap.fetchedAt);
+    const av = snap.av;
+    if (av && av.metar && av.metar.ok) {
+      if (av.metar.time) av.metar.time = new Date(av.metar.time);
+      (av.metar.recent || []).forEach(o => { if (o.t) o.t = new Date(o.t); });
+    }
+    if (av && av.taf && av.taf.ok && av.taf.parsed) {
+      const p = av.taf.parsed;
+      if (p.validFrom) p.validFrom = new Date(p.validFrom);
+      if (p.validTo) p.validTo = new Date(p.validTo);
+      (p.groups || []).forEach(g => {
+        if (g.from) g.from = new Date(g.from);
+        if (g.to) g.to = new Date(g.to);
+      });
+    }
+    if (av && av.sigmet && av.sigmet.ok) {
+      (av.sigmet.active || []).forEach(s => { if (s.until) s.until = new Date(s.until); });
+      (av.sigmet.checked || []).forEach(s => {
+        if (s.until) s.until = new Date(s.until);
+        if (s.issued) s.issued = s.issued;
+      });
+    }
+    return snap;
+  }
+
+  function snapshotPayload() {
+    return {
+      version: 1,
+      siteId: state.siteId,
+      fetchedAt: state.fetchedAt ? state.fetchedAt.toISOString() : null,
+      models: state.models,
+      dates: state.dates,
+      afd: state.afd,
+      alerts: state.alerts,
+      stations: state.stations,
+      av: state.av
+    };
+  }
+
+  function saveSnapshot() {
+    try {
+      localStorage.setItem(SNAP_PREFIX + state.siteId, JSON.stringify(snapshotPayload()));
+    } catch (e) { /* quota or private mode */ }
+  }
+
+  function loadSnapshot(siteId) {
+    try {
+      const raw = localStorage.getItem(SNAP_PREFIX + (siteId || state.siteId));
+      if (!raw) return null;
+      const snap = reviveDates(JSON.parse(raw));
+      if (!snap || snap.siteId !== (siteId || state.siteId)) return null;
+      return snap;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function applySnapshot(snap) {
+    state.models = snap.models || {};
+    state.dates = snap.dates || [];
+    state.afd = snap.afd || null;
+    state.alerts = snap.alerts || [];
+    state.stations = snap.stations || null;
+    state.av = snap.av || null;
+    state.fetchedAt = snap.fetchedAt || null;
+    if (state.dayIdx >= state.dates.length) state.dayIdx = 0;
+  }
+
+  function forecastLoaded() {
+    const modelsOk = MODELS.some(m => state.models[m.key] && state.models[m.key].ok);
+    const afdOk = state.afd && state.afd.ok;
+    const stOk = state.stations && state.stations.ok;
+    const avOk = state.av && ((state.av.metar && state.av.metar.ok) || (state.av.taf && state.av.taf.ok));
+    return !!(modelsOk || afdOk || stOk || avOk);
+  }
+
+  function stampLive() {
+    if (!state.fetchedAt) {
+      $('stamp').textContent = 'Updated —';
+      return;
+    }
+    $('stamp').textContent = 'Updated ' + state.fetchedAt.toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }) + ' MT';
+  }
+
+  function stampCached() {
+    if (!state.fetchedAt) {
+      $('stamp').textContent = 'Cached forecast';
+      return;
+    }
+    $('stamp').textContent = 'Fetched ' + state.fetchedAt.toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }) + ' MT';
+  }
+
+  async function fetchAll() {
+    const site = SITES[state.siteId];
+    $('refresh-btn').classList.add('spin');
+    $('stamp').textContent = 'Refreshing…';
+    state.fromCache = false;
+
+    const modelPromises = MODELS.map(async m => {
+      try {
+        const res = await fetch(buildOmUrl(site, m));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const raw = await res.json();
+        state.models[m.key] = parseModelData(raw, site, m);
+      } catch (err) {
+        state.models[m.key] = { ok: false, error: String(err), rows: [], byDate: {} };
+      }
+    });
+
+    await Promise.all([...modelPromises, fetchNws(site), fetchStations(site), fetchAviation()]);
+
+    const dateSet = new Set();
+    for (const m of MODELS) {
+      const md = state.models[m.key];
+      if (md && md.ok) Object.keys(md.byDate).forEach(d => dateSet.add(d));
+    }
+    state.dates = [...dateSet].sort().slice(0, 7);
+    if (state.dayIdx >= state.dates.length) state.dayIdx = 0;
+
+    const liveOk = forecastLoaded() && !state.fromCache && navigator.onLine;
+    if (liveOk) {
+      state.fetchedAt = new Date();
+      state.offline = false;
+      saveSnapshot();
+      setOfflineBanner(null);
+      stampLive();
+    } else {
+      const snap = loadSnapshot(state.siteId);
+      if (!forecastLoaded() && snap) applySnapshot(snap);
+      else if (snap && snap.fetchedAt) state.fetchedAt = snap.fetchedAt;
+      state.offline = true;
+      if (forecastLoaded()) {
+        setOfflineBanner('offline');
+        stampCached();
+      } else {
+        setOfflineBanner(null);
+        $('stamp').textContent = 'Live data unavailable';
+      }
+    }
+    $('refresh-btn').classList.remove('spin');
+    render();
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+  }
+
+  function renderHeaderAndHero() {
+    const site = SITES[state.siteId];
+    $('site-btn').innerHTML = '<span>' + site.name + '</span><span class="sb-elev" style="color:var(--soft);font-size:.78rem">' + site.elevFt.toLocaleString() + ' ft</span><svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M5 7l5 6 5-6H5z"/></svg>';
+    $('choices').innerHTML = Object.values(SITES).map(s =>
+      '<button class="' + (s.id === state.siteId ? 'active' : '') + '" data-site="' + s.id + '">' +
+      '<strong>' + s.name + ' · ' + s.elevFt.toLocaleString() + ' ft</strong>' +
+      '<small>' + s.subtitle + '</small></button>'
+    ).join('');
+    $('units-btn').textContent = unitLabel();
+    $('ft-unit').textContent = unitLabel();
+
+    const windyUrl = 'https://www.windy.com/' + site.lat.toFixed(3) + '/' + site.lon.toFixed(3) + '?' + site.lat.toFixed(3) + ',' + site.lon.toFixed(3) + ',10';
+    const nwsPointUrl = 'https://forecast.weather.gov/MapClick.php?lat=' + site.lat.toFixed(4) + '&lon=' + site.lon.toFixed(4);
+    $('sitebar').innerHTML =
+      '<details data-det="siteInfo"' + (uiOpen.siteInfo ? ' open' : '') + '><summary><b>' + esc(site.name) + '</b> · launch ' + site.elevFt.toLocaleString() + ' ft MSL · site info &amp; links</summary>' +
+      '<div class="sb-more">' +
+        '<span><strong>LZ:</strong> ' + esc(site.lzName) + '</span>' +
+        '<span><strong>Coords:</strong> ' + site.lat.toFixed(4) + '°N, ' + Math.abs(site.lon).toFixed(4) + '°W</span>' +
+        '<span><strong>Sector:</strong> ' + esc(site.sector) + '</span>' +
+        '<span>' + esc(site.note) + '</span>' +
+        '<div class="sb-links">' +
+          '<a href="' + windyUrl + '" target="_blank" rel="noopener">Windy ↗</a>' +
+          '<a href="https://skysight.io/" target="_blank" rel="noopener">SkySight ↗</a>' +
+          '<a href="https://xcskies.com/" target="_blank" rel="noopener">XCSkies ↗</a>' +
+          '<a href="' + nwsPointUrl + '" target="_blank" rel="noopener">NWS Point ↗</a>' +
+          '<a href="https://flyxc.app/" target="_blank" rel="noopener">FlyXC ↗</a>' +
+        '</div></div></details>';
+
+    $('tabs').innerHTML = TABS.map(t =>
+      '<button class="' + (t.id === state.tab ? 'active' : '') + '" data-tab="' + t.id + '">' + t.label + '</button>'
+    ).join('');
+  }
+
+  function alertShort(a) {
+    let until = '';
+    if (a.expires) {
+      const d = new Date(a.expires);
+      if (!isNaN(d)) until = ' until ' + d.toLocaleString('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' }).replace(':00', '') + ' MT';
+    }
+    return '<b>' + esc(a.event || 'NWS Alert') + '</b>' + esc(until);
+  }
+
+  function renderVerdict() {
+    const site = SITES[state.siteId];
+    const date = state.dates[state.dayIdx];
+    const ev = date ? evaluateDay(date) : null;
+    const today = todayKeyMT();
+    const dayLbl = date ? (date === today ? 'Today · ' : '') + fmtDateTab(date) : '';
+    let h = '<section class="verdict" aria-label="Verdict"><div class="v-hd"><div class="v-title">' + esc(dayLbl) + '<small>' + esc(site.name) + '</small></div>';
+    if (ev) {
+      h += '<div class="v-12k">12k midday <b>' + (valid(ev.min12k) ? fmtWind(ev.min12k) + '–' + fmtWind(ev.max12k) + ' ' + unitLabel() : '—') + '</b> · ' + ev.passCount + '/' + ev.total12k + ' models ≤12</div>';
+    }
+    h += '</div>';
+    if (state.alerts.length) h += '<div class="v-alert">⚠ ' + state.alerts.map(alertShort).join(' · ') + '</div>';
+    if (!ev) return h + '<div class="v-foot">Model data not loaded yet.</div></section>';
+    const lead = ev.lead;
+    const rows = [
+      ['XC', ev.xc],
+      ['AM sledder', ev.sledder],
+      ['Glass-off', ev.glass]
+    ];
+    h += '<div class="v-modes">' + rows.map(([n, m]) =>
+      '<div class="v-row"><span class="v-mode">' + n + '</span><span class="tag ' + m.status + '">' + esc(m.label) + '</span><span class="v-why">' + esc(m.reason) + '</span></div>'
+    ).join('') + '</div>';
+    h += '<div class="v-foot">Lead model ' + lead.label + (ev.isNearTerm && lead.key === 'hrrr' ? ' (near-term)' : '') + ' · planning only, pilot decides</div></section>';
+    return h;
+  }
+
+  function renderDayStrip() {
+    if (!state.dates.length) return '';
+    const today = todayKeyMT();
+    return '<div class="day-strip">' + state.dates.map((d, idx) => {
+      const ev = evaluateDay(d);
+      const rng = ev && valid(ev.min12k) ? fmtWind(ev.min12k) + '–' + fmtWind(ev.max12k) : '—';
+      return '<button class="day-chip ' + (idx === state.dayIdx ? 'active' : '') + '" data-day="' + idx + '" title="12k midday ' + rng + ' ' + unitLabel() + '">' +
+        '<span class="dc-name">' + (d === today ? 'Today' : fmtDateTab(d)) + '</span>' +
+        '<span class="dc-12k">12k ' + rng + '</span>' +
+        (ev ? '<span class="dc-dots" aria-label="XC ' + esc(ev.xc.label) + ', sledder ' + esc(ev.sledder.label) + ', glass-off ' + esc(ev.glass.label) + '">' +
+          '<i class="' + ev.xc.status + '"></i><i class="' + ev.sledder.status + '"></i><i class="' + ev.glass.status + '"></i></span>' : '') +
+        '</button>';
+    }).join('') + '</div><div class="day-legend">12k = midday wind spread (' + unitLabel() + '). Dots: XC · AM sledder · glass-off.</div>';
+  }
+
+  function renderBriefTab() {
+    const date = state.dates[state.dayIdx];
+    const ev = date ? evaluateDay(date) : null;
+    if (!ev) return renderVerdict() + renderPrimaryPanel() + '<div class="errbox">No forecast data loaded from Open-Meteo. Click Refresh to retry.</div>';
+
+    const site = SITES[state.siteId];
+    const lead = ev.lead;
+    const rep = lead.rep14;
+
+    const modelChips = ev.modelSummaries.map(s => {
+      const cls = !valid(s.mid12kMed) ? '' : (s.mid12kMed <= CLUB_EDGE_MPH ? 'pass' : (s.mid12kMed <= CLUB_GUST_MPH ? 'marg' : 'fail'));
+      const star = (s.key === lead.key && ev.isNearTerm) ? ' ★' : '';
+      return '<span class="tag ' + cls + '">' + s.label + star + ': ' + (valid(s.mid12kMed) ? fmtWind(s.mid12kMed) + ' ' + unitLabel() : '—') + '</span>';
+    }).join(' ');
+
+    const odNote = lead.maxCape >= 800
+      ? '<span class="tag fail">High CAPE (' + Math.round(lead.maxCape) + ' J/kg) — OD / storm check</span>'
+      : (lead.maxCape >= 300 ? '<span class="tag marg">Moderate CAPE (' + Math.round(lead.maxCape) + ' J/kg)</span>' : '<span class="tag pass">Low CAPE (' + Math.round(lead.maxCape) + ' J/kg)</span>');
+
+    const invNote = lead.amInversion
+      ? '<span class="tag info">Morning inversion detected (valley/launch ≤ 10k temp)</span>'
+      : '<span class="tag">No strong AM inversion</span>';
+
+    const w500 = rep && rep.w18k && valid(rep.w18k.spd)
+      ? fmtWind(rep.w18k.spd) + ' ' + unitLabel() + ' ' + compass(rep.w18k.dir) + ' · ' + Math.round(rep.w18k.temp) + '°F'
+      : '—';
+    const eve6 = lead.repEve && lead.repEve.wLaunch && valid(lead.repEve.wLaunch.spd)
+      ? fmtWind(lead.repEve.wLaunch.spd) + ' ' + unitLabel() + ' ' + compass(lead.repEve.wLaunch.dir)
+      : '—';
+
+    return renderVerdict() + renderPrimaryPanel() + renderDayStrip() +
+      '<div class="card">' +
+        '<div class="card-h">' +
+          '<h2>Structured Brief · ' + fmtDateShort(date) + '</h2>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+            '<span class="tag info">Lead model: ' + lead.label + (ev.isNearTerm && lead.key === 'hrrr' ? ' (Near-term priority)' : '') + '</span>' +
+            (ev.isMystery ? '<span class="tag myst">MYSTERY BAG · Models diverge</span>' : '<span class="tag pass">Models aligned</span>') +
+          '</div>' +
+        '</div>' +
+
+        '<div class="brief-steps">' +
+          '<div class="step">' +
+            '<div class="step-hd"><span class="step-num">Step 1 · Synoptic</span><span class="sub">500 hPa (18k): ' + w500 + '</span></div>' +
+            '<div class="step-body">' + 'NWS PIH discussion and KSUN aviation are at the top of this page. <a href="#top" data-top="1" style="color:var(--accent)">Back to top ↑</a></div>' +
+          '</div>' +
+
+          '<div class="step">' +
+            '<div class="step-hd"><span class="step-num">Step 2 · 12,000 ft MSL Hard Gate (Club Edge ≤12 mph)</span><span class="sub">Midday 11–17 MT median across models</span></div>' +
+            '<div class="step-body" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' + modelChips + '<span class="tag">WN3: surface only · no 12k winds</span></div>' +
+          '</div>' +
+
+          '<div class="step">' +
+            '<div class="step-hd"><span class="step-num">Step 3 · Precip, Cloud Cover &amp; Overdevelopment</span>' + odNote + '</div>' +
+            '<div class="step-body">Midday precip (' + lead.label + '): <strong>' + lead.midPrecipSum.toFixed(1) + ' mm</strong> (24h: ' + lead.dayPrecipSum.toFixed(1) + ' mm) · ' +
+              'Avg midday cloud cover: <strong>' + (valid(lead.avgCloudMid) ? Math.round(lead.avgCloudMid) + '%' : '—') + '</strong> · ' +
+              'Max cloud: <strong>' + (valid(lead.maxCloudMid) ? Math.round(lead.maxCloudMid) + '%' : '—') + '</strong>.</div>' +
+          '</div>' +
+
+          '<div class="step">' +
+            '<div class="step-hd"><span class="step-num">Step 4 · Three Winds (2 PM MT Snapshot · ' + lead.label + ')</span><span class="sub">Valley ≠ Ridge/Launch ≠ 12k Meteo</span></div>' +
+            '<div class="three-winds">' +
+              '<div class="wind-box"><div class="lbl">Valley Wind (5,853 ft · 10m)</div><div class="val">' + windCellHtml(rep && rep.wValley) + ' <span>' + (rep && rep.wValley && valid(rep.wValley.dir) ? compass(rep.wValley.dir) + ' (' + Math.round(rep.wValley.dir) + '°)' : '') + '</span></div><div class="note">Gusts: ' + (rep && valid(rep.valGust) ? fmtWind(rep.valGust) + ' ' + unitLabel() : '—') + ' · Temp: ' + (rep && valid(rep.valTemp) ? Math.round(rep.valTemp) + '°F' : '—') + '</div></div>' +
+              '<div class="wind-box"><div class="lbl">Ridge / Launch (' + site.elevFt.toLocaleString() + ' ft)</div><div class="val">' + windCellHtml(rep && rep.wLaunch) + ' <span>' + (rep && rep.wLaunch && valid(rep.wLaunch.dir) ? compass(rep.wLaunch.dir) + ' (' + Math.round(rep.wLaunch.dir) + '°)' : '') + '</span></div><div class="note">Gusts: ' + (rep && valid(rep.sfcGust) ? fmtWind(rep.sfcGust) + ' ' + unitLabel() : '—') + ' · Sector: ' + site.sector + '</div></div>' +
+              '<div class="wind-box"><div class="lbl">12k Meteo Wind (12,000 ft MSL)</div><div class="val">' + windCellHtml(rep && rep.w12k) + ' <span>' + (rep && rep.w12k && valid(rep.w12k.dir) ? compass(rep.w12k.dir) + ' (' + Math.round(rep.w12k.dir) + '°)' : '') + '</span></div><div class="note">10k (700 hPa): ' + (rep && rep.w10k && valid(rep.w10k.spd) ? fmtWind(rep.w10k.spd) + ' ' + unitLabel() + ' ' + compass(rep.w10k.dir) : '—') + '</div></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="step">' +
+            '<div class="step-hd"><span class="step-num">Step 5 · Thermals, Lapse &amp; Cloudbase</span>' + invNote + '</div>' +
+            '<div class="step-body">Valley High/Low: <strong>' + (valid(lead.hiTemp) ? Math.round(lead.hiTemp) + '°F' : '—') + ' / ' + (valid(lead.loTemp) ? Math.round(lead.loTemp) + '°F' : '—') + '</strong> · ' +
+              'Peak Valley→12k Lapse: <strong>' + (valid(lead.maxLapse) ? lead.maxLapse.toFixed(1) + ' °F / 1,000 ft' : '—') + '</strong> (dry adiabatic = 5.4) · ' +
+              'Est. Dry Thermal Top: <strong>' + (valid(lead.maxTop) ? lead.maxTop.toLocaleString() + ' ft MSL' : '—') + '</strong> · ' +
+              'Est. LCL Cloudbase: <strong>' + (valid(lead.minLcl) ? lead.minLcl.toLocaleString() + ' ft MSL' : '—') + '</strong>.' +
+              '<div class="sub" style="margin-top:5px">' + esc(site.note) + '</div></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderHourlyTab() {
+    const date = state.dates[state.dayIdx];
+    const site = SITES[state.siteId];
+    let activeKey = state.modelKey;
+    if (!state.models[activeKey] || !state.models[activeKey].ok || !state.models[activeKey].byDate[date] || !state.models[activeKey].byDate[date].length) {
+      const fallback = MODELS.find(m => state.models[m.key] && state.models[m.key].ok && state.models[m.key].byDate[date] && state.models[m.key].byDate[date].length);
+      if (fallback) activeKey = fallback.key;
+    }
+    const rowsAll = (state.models[activeKey] && state.models[activeKey].byDate[date]) || [];
+    const rows = state.allHours ? rowsAll : rowsAll.filter(r => r.hour >= 6 && r.hour <= 20);
+
+    const modelPills = MODELS.map(m => {
+      const has = state.models[m.key] && state.models[m.key].ok && state.models[m.key].byDate[date] && state.models[m.key].byDate[date].length;
+      return '<button class="pill ' + (m.key === activeKey ? 'active' : '') + '" data-model="' + m.key + '"' + (has ? '' : ' disabled style="opacity:.4;cursor:not-allowed"') + '>' + m.label + (m.nearLead ? ' ★' : '') + '</button>';
+    }).join('');
+
+    if (!rows.length) {
+      return renderDayStrip() + '<div class="errbox">No hourly data for ' + date + ' on selected model.</div>';
+    }
+
+    const headCols = rows.map(r => '<th>' + fmtClock(r.hour) + '</th>').join('');
+    const rowHtml = (label, fn, cls) => '<tr class="' + (cls || '') + '"><td class="row-h">' + label + '</td>' + rows.map(r => '<td>' + fn(r) + '</td>').join('') + '</tr>';
+
+    return renderDayStrip() +
+      '<div class="toolbar hourly-tools">' +
+        '<div class="pills model-row">' + modelPills + '</div>' +
+        '<button class="pill hrs-toggle ' + (state.allHours ? 'active' : '') + '" id="toggle-hours">' + (state.allHours ? '24h' : '6a–8p') + '</button>' +
+      '</div>' +
+      '<div class="sub" style="margin:-4px 0 6px">' + fmtDateShort(date) + ' · ' + MODELS.find(m => m.key === activeKey).label + ' · wind ' + unitLabel() + ' · swipe sideways for later hours →</div>' +
+      '<div class="table-wrap"><table class="hourly-tbl">' +
+        '<thead><tr><th class="row-h">Level · MT</th>' + headCols + '</tr></thead>' +
+        '<tbody>' +
+          rowHtml('18k · 500 hPa', r => windCellHtml(r.w18k)) +
+          rowHtml('14k · 600 hPa', r => windCellHtml(r.w14k)) +
+          rowHtml('12k ★ Gate', r => windCellHtml(r.w12k), 'gate-row') +
+          rowHtml('10k · 700 hPa', r => windCellHtml(r.w10k)) +
+          rowHtml('Launch (' + (site.elevFt / 1000).toFixed(1) + 'k)', r => windCellHtml(r.wLaunch)) +
+          rowHtml('Launch Gusts', r => valid(r.sfcGust) ? '<span class="wcell ' + windClass(r.sfcGust) + '">' + fmtWind(r.sfcGust) + '</span>' : '<span class="w-na">—</span>') +
+          rowHtml('Valley 5.9k', r => windCellHtml(r.wValley)) +
+          rowHtml('Valley Temp °F', r => valid(r.valTemp) ? Math.round(r.valTemp) + '°' : '—') +
+          rowHtml('10k Temp °F', r => r.w10k && valid(r.w10k.temp) ? Math.round(r.w10k.temp) + '°' : '—') +
+          rowHtml('12k Temp °F', r => r.w12k && valid(r.w12k.temp) ? Math.round(r.w12k.temp) + '°' : '—') +
+          rowHtml('Lapse (°F/kft)', r => valid(r.lapse) ? (r.inversion ? '<span style="color:var(--sky)" title="Inversion">' + r.lapse.toFixed(1) + ' inv</span>' : r.lapse.toFixed(1)) : '—') +
+          rowHtml('Thermal top kft', r => valid(r.thermalTopFt) ? (r.thermalTopFt / 1000).toFixed(1) + 'k' : '—') +
+          rowHtml('LCL base kft', r => valid(r.lclFt) ? (r.lclFt / 1000).toFixed(1) + 'k' : '—') +
+          rowHtml('Cloud Cover', r => valid(r.cloud) ? Math.round(r.cloud) + '%' : '—') +
+          rowHtml('Precip (mm)', r => valid(r.precip) && r.precip > 0 ? '<span style="color:var(--sky);font-weight:650">' + r.precip.toFixed(1) + '</span>' : '<span class="w-na">0</span>') +
+          rowHtml('CAPE (J/kg)', r => valid(r.cape) && r.cape > 0 ? '<span style="' + (r.cape >= 800 ? 'color:var(--danger);font-weight:700' : (r.cape >= 300 ? 'color:var(--warm)' : '')) + '">' + Math.round(r.cape) + '</span>' : '<span class="w-na">0</span>') +
+        '</tbody>' +
+      '</table></div>' +
+      '<p class="sub" style="margin-top:8px">Wind colors: <span class="wcell w-calm">≤8 mph</span> <span class="wcell w-edge">9–12 (club edge)</span> <span class="wcell w-caut">13–18</span> <span class="wcell w-high">&gt;18 (out)</span> · Arrows point in the direction the wind blows.</p>';
+  }
+
+  function renderCompareTab() {
+    const date = state.dates[state.dayIdx];
+    const ev = date ? evaluateDay(date) : null;
+    if (!ev) return '<div class="errbox">No model comparison data available.</div>';
+
+    const keyHours = [8, 11, 14, 17, 19];
+    const activeModels = MODELS.filter(m => state.models[m.key] && state.models[m.key].ok && state.models[m.key].byDate[date] && state.models[m.key].byDate[date].length);
+
+    function buildMatrix(title, subtitle, getter) {
+      const rows = activeModels.map(m => {
+        const dayRows = state.models[m.key].byDate[date];
+        const cells = keyHours.map(h => {
+          const r = dayRows.find(x => x.hour === h);
+          return '<td>' + (r ? getter(r) : '<span class="w-na">—</span>') + '</td>';
+        }).join('');
+        return '<tr><td class="row-h">' + m.label + (m.nearLead && ev.isNearTerm ? ' ★' : '') + '<div class="sub mdesc" style="font-weight:400;font-size:.72rem">' + m.desc + '</div></td>' + cells + '</tr>';
+      }).join('');
+      return '<div class="card" style="margin-bottom:12px">' +
+        '<div class="card-h" style="margin-bottom:6px"><h3>' + title + '</h3></div><div class="sub" style="margin:-4px 0 8px">' + subtitle + '</div>' +
+        '<div class="table-wrap"><table class="cmp-tbl"><thead><tr><th class="row-h">Model</th>' + keyHours.map(h => '<th>' + fmtClock(h) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+    }
+
+    return renderDayStrip() +
+      '<div class="card" style="margin-bottom:12px">' +
+        '<div class="card-h"><h2>Model Spread · ' + fmtDateShort(date) + '</h2>' +
+        (ev.isMystery ? '<span class="tag myst">MYSTERY BAG · Spread ' + Math.round(ev.spread12k) + ' mph at 12k</span>' : '<span class="tag pass">Aligned · Spread ' + Math.round(ev.spread12k) + ' mph at 12k</span>') +
+        '</div><p class="sub" style="margin:0">' +
+        (ev.isNearTerm ? 'Near-term (<24–48h): <strong>HRRR ★ leads</strong> for timing and surface/valley wind; HRDPS, RRFS, and the global and AI models stay visible so divergence is never hidden.' : 'Medium-range: comparing GFS, ECMWF IFS, AIFS, ICON, GEM, AIGFS, HGEFS, and WeatherNext 2 (HRRR/RRFS/HRDPS cover the first 2–3 days only).') +
+        '</p></div>' +
+      buildMatrix('12,000 ft MSL Wind (Hard Gate ≤12 mph)', 'Interpolated from 700 / 650 / 600 hPa', r => windCellHtml(r.w12k)) +
+      buildMatrix('Launch / Ridge Wind', SITES[state.siteId].name + ' (' + SITES[state.siteId].elevFt.toLocaleString() + ' ft)', r => windCellHtml(r.wLaunch)) +
+      buildMatrix('Valley / 10k / 12k Temperatures (°F)', 'Top line valley, then 10k, then 12k · spot morning inversions & lapse differences', r => '<span class="t3">' + (valid(r.valTemp) ? Math.round(r.valTemp) + '°' : '—') + '<br>' + (r.w10k && valid(r.w10k.temp) ? Math.round(r.w10k.temp) + '°' : '—') + '<br>' + (r.w12k && valid(r.w12k.temp) ? Math.round(r.w12k.temp) + '°' : '—') + '</span>') +
+      buildMatrix('Cloud Cover & Precip', 'Top line cloud %, below precip mm/hr', r => '<span class="t3">' + (valid(r.cloud) ? Math.round(r.cloud) + '%' : '—') + '<br>' + (valid(r.precip) && r.precip > 0 ? '<b style="color:var(--sky)">' + r.precip.toFixed(1) + ' mm</b>' : '<span class="w-na">0</span>') + '</span>');
+  }
+
+  function renderStationsTab() {
+    if (!state.stations) return '<div class="loading">Loading live stations…</div>';
+    if (!state.stations.ok) return '<div class="errbox">Live mesonet stations unavailable: ' + esc(state.stations.error) + '</div>';
+    if (!state.stations.list.length) return '<div class="errbox">No recent ASOS stations reporting within 95 miles of Ketchum.</div>';
+
+    return '<div class="card" style="margin-bottom:12px">' +
+      '<div class="card-h"><h2>Live Surface Observations · Wood River &amp; Central Idaho</h2><span class="sub">Iowa Environmental Mesonet (ID_ASOS, last 180 min)</span></div>' +
+      '<p class="sub" style="margin:0">Valley &amp; regional ASOS ground truth (e.g., KSUN Hailey 12 mi south). Remember: valley floor wind ≠ Baldy/Sun Peak launch wind ≠ 12k wind.</p>' +
+      '</div><div class="station-grid">' +
+      state.stations.list.map(s =>
+        '<div class="st-card">' +
+          '<div class="st-top"><span class="st-id">' + esc(s.id) + '</span><span class="st-age">' + Math.round(s.distMi) + ' mi · ' + fmtTimeMT(s.validUtc) + '</span></div>' +
+          '<div class="st-name">' + esc(s.name) + '</div>' +
+          '<div class="st-vals">' +
+            (valid(s.mph) ? windCellHtml({ spd: s.mph, dir: s.dir }) : '<span class="w-na">Calm / —</span>') +
+            (valid(s.dir) && s.mph > 0 ? '<span class="sub">' + compass(s.dir) + ' (' + Math.round(s.dir) + '°)</span>' : '') +
+            (valid(s.gustMph) ? '<span class="tag marg">G ' + fmtWind(s.gustMph) + '</span>' : '') +
+          '</div>' +
+          '<div class="mode-metrics" style="margin-top:8px">' +
+            '<span>Temp: <b>' + (valid(s.tmpf) ? Math.round(s.tmpf) + '°F' : '—') + '</b></span>' +
+            '<span>Dew: <b>' + (valid(s.dwpf) ? Math.round(s.dwpf) + '°F' : '—') + '</b></span>' +
+            (s.sky ? '<span>Sky: <b>' + esc(s.sky) + '</b></span>' : '') +
+          '</div></div>'
+      ).join('') + '</div>';
+  }
+
+  function renderAfdTab() {
+    if (!state.afd) return '<div class="loading">Loading NWS Pocatello AFD…</div>';
+    if (!state.afd.ok) return '<div class="errbox">NWS Pocatello (PIH) AFD unavailable: ' + esc(state.afd.error) + '</div>';
+
+    return '<div class="card" style="margin-bottom:12px">' +
+      '<div class="card-h"><h2>NWS Pocatello (PIH) Area Forecast Discussion</h2><span class="tag info">Issued ' + fmtTimeMT(state.afd.issued) + '</span></div>' +
+      '<p class="sub" style="margin:0">Synoptic big picture for Blaine County / Wood River Valley / Central Mountains.</p>' +
+      '</div>' +
+      state.afd.sections.map((sec, idx) =>
+        '<details class="afd-sec"' + (idx < 2 ? ' open' : '') + '><summary>' + esc(sec.title) + '</summary><div class="afd-block afd-tab">' + parasHtml(reflowAfd(sec.body), /KEY MESSAGES/i.test(sec.title)) + '</div></details>'
+      ).join('');
+  }
+
+  function render() {
+    renderHeaderAndHero();
+    let html = '';
+    if (state.tab === 'brief') html = renderBriefTab();
+    else if (state.tab === 'hourly') html = renderHourlyTab();
+    else if (state.tab === 'compare') html = renderCompareTab();
+    else if (state.tab === 'stations') html = renderStationsTab();
+    else if (state.tab === 'afd') html = renderAfdTab();
+    $('view').innerHTML = html;
+    bindViewEvents();
+  }
+
+  function bindViewEvents() {
+    document.querySelectorAll('[data-day]').forEach(btn => {
+      btn.onclick = () => { state.dayIdx = Number(btn.dataset.day); render(); };
+    });
+    document.querySelectorAll('[data-model]').forEach(btn => {
+      btn.onclick = () => { state.modelKey = btn.dataset.model; render(); };
+    });
+    document.querySelectorAll('[data-jump]').forEach(a => {
+      a.onclick = e => { e.preventDefault(); state.tab = a.dataset.jump; location.hash = state.tab; render(); };
+    });
+    document.querySelectorAll('[data-top]').forEach(a => { a.onclick = e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }; });
+    document.querySelectorAll('details[data-det]').forEach(d => { d.ontoggle = () => { uiOpen[d.dataset.det] = d.open; }; });
+    const th = $('toggle-hours');
+    if (th) th.onclick = () => { state.allHours = !state.allHours; render(); };
+  }
+
+  $('site-btn').onclick = e => {
+    e.stopPropagation();
+    const open = $('choices').hidden;
+    $('choices').hidden = !open;
+    $('site-btn').setAttribute('aria-expanded', String(open));
+  };
+  $('choices').onclick = e => {
+    const btn = e.target.closest('[data-site]');
+    if (!btn) return;
+    state.siteId = btn.dataset.site;
+    localStorage.setItem('soarcast_site', state.siteId);
+    $('choices').hidden = true;
+    $('site-btn').setAttribute('aria-expanded', 'false');
+    const snap = loadSnapshot(state.siteId);
+    if (snap) {
+      applySnapshot(snap);
+      state.offline = true;
+      setOfflineBanner(navigator.onLine ? 'refreshing' : 'offline');
+      stampCached();
+      render();
+    }
+    fetchAll();
+  };
+  document.addEventListener('click', () => {
+    $('choices').hidden = true;
+    $('site-btn').setAttribute('aria-expanded', 'false');
+  });
+  $('tabs').onclick = e => {
+    const btn = e.target.closest('[data-tab]');
+    if (!btn) return;
+    state.tab = btn.dataset.tab;
+    location.hash = state.tab;
+    render();
+  };
+  $('units-btn').onclick = () => {
+    state.unit = state.unit === 'mph' ? 'kt' : 'mph';
+    localStorage.setItem('soarcast_unit', state.unit);
+    render();
+  };
+  $('refresh-btn').onclick = () => fetchAll();
+  $('guide-btn').onclick = () => $('guide').showModal();
+  $('guide-close').onclick = () => $('guide').close();
+  $('guide').onclick = e => { if (e.target === $('guide')) $('guide').close(); };
+  $('home-link').onclick = e => { e.preventDefault(); state.tab = 'brief'; location.hash = 'brief'; render(); };
+
+  window.addEventListener('offline', () => {
+    if (forecastLoaded()) {
+      state.offline = true;
+      setOfflineBanner('offline');
+      stampCached();
+    }
+  });
+  window.addEventListener('online', () => { fetchAll(); });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  renderHeaderAndHero();
+  const bootSnap = loadSnapshot(state.siteId);
+  if (bootSnap) {
+    applySnapshot(bootSnap);
+    state.offline = !navigator.onLine;
+    setOfflineBanner(navigator.onLine ? 'refreshing' : 'offline');
+    stampCached();
+    render();
+  }
+  fetchAll();
+})();
+</script>
+</body>
+</html>
