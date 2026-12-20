@@ -1,0 +1,10 @@
+{
+  "appId": "org.actionobject.soarcast",
+  "appName": "Soarcast",
+  "webDir": "www",
+  "backgroundColor": "#0a111b",
+  "ios": {
+    "backgroundColor": "#0a111b",
+    "contentInset": "automatic"
+  }
+}
