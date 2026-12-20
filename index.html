@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a111b">
-<meta name="description" content="Soarcast — Wood River Valley paragliding forecast for Sun Peak, Bald Mountain, and Wood River.">
+<meta name="description" content="Soarcast — Wood River Valley paragliding forecast for Sun Peak, Bald Mountain, Wood River, and Sky Ridge.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -415,7 +415,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <li><strong>Thermals &amp; cloudbase</strong> — Lapse rate, morning inversions, LCL/thermal top stretch a flight; they are not the safety yes.</li>
   </ol>
   <p><strong>Near-term priority:</strong> Inside ~12–24h, <strong>HRRR leads</strong> for timing and surface/valley wind while still showing the full model spread (RRFS, HRDPS, GFS, ECMWF IFS, AIFS, ICON, GEM, AIGFS, HGEFS, WeatherNext 2). When models disagree meaningfully, the day is flagged <strong>Mystery Bag</strong>.</p>
-  <p><strong>Three Modes:</strong> <em>XC</em> (12k ≤12 mph + dry + lapse), <em>Morning Sledder (Sun Peak)</em> (07–10 MT light wind ≤12 mph, weak/no thermals), <em>Evening Glass-off</em> (16–20 MT laminar W/SW 230–310°, ideal 270°, Alabama / west faces).</p>
+  <p><strong>Three Modes:</strong> <em>XC</em> (12k ≤12 mph + dry + lapse), <em>Morning Sledder (Sun Peak)</em> (07–10 MT light wind ≤12 mph, weak/no thermals), <em>Evening Glass-off</em> (16–20 MT laminar W/SW 230–310°, ideal 270°, Alabama / west faces; Sky Ridge S/SW 180–230°, ideal 6 mph, max 12 mph, gust 18 mph).</p>
   <p><strong>External tools:</strong> Always cross-check <a href="https://skysight.io/" target="_blank" rel="noopener">SkySight</a>, <a href="https://xcskies.com/" target="_blank" rel="noopener">XCSkies</a>, and <a href="https://www.windy.com/43.680/-114.360?43.680,-114.360,10" target="_blank" rel="noopener">Windy</a> (signed-in tools cannot be embedded directly). WeatherNext 2 is included as an ensemble mean. WeatherNext 3 is surface-only in the public feed, so it cannot score the 12k gate.</p>
 </dialog>
 
@@ -500,8 +500,31 @@ body{padding-bottom:env(safe-area-inset-bottom)}
       valleyFt: 5853,
       sector: 'Valley + 12k Reference Point',
       note: 'Standing Wood River forecast point used across SkySight, XCSkies, Windy, and Open-Meteo GATE runs.'
+    },
+    skyridge: {
+      id: 'skyridge',
+      name: 'Sky Ridge',
+      subtitle: 'Glass-Off Ridge · 4x4 or Hike',
+      lat: 43.4652,
+      lon: -114.3530,
+      elevFt: 6800,
+      lzFt: 5600,
+      lzName: 'Sky Ridge LZ (5,600 ft, 2,200 ft below launch, 5.6:1)',
+      valleyLat: 43.5196,
+      valleyLon: -114.3153,
+      valleyFt: 5325,
+      valleyName: 'Hailey',
+      sector: 'Ideal 180–230° (S / SW)',
+      note: 'Glass-off ridge site, reached by 4x4 or hiking. 5.6:1 glide to LZ. Wind 0–12 mph (ideal 6), gust 18 mph. P3, or P2 with member site intro. Respect private property.',
+      glass: { minDir: 180, maxDir: 230, minSpd: 0, maxSpd: 12, maxGust: 18, flow: 'S/SW' },
+      morningLabel: 'AM light'
     }
   };
+
+  // Evening glass-off window per site; sites without their own window keep the Baldy Alabama window.
+  function glassWindow(site) {
+    return Object.assign({ minDir: GLASS_MIN_DIR, maxDir: GLASS_MAX_DIR, minSpd: 4, maxSpd: CLUB_EDGE_MPH, maxGust: CLUB_GUST_MPH, flow: 'W/SW' }, (site && site.glass) || {});
+  }
 
   const MODELS = [
     { key: 'hrrr',  label: 'HRRR',  om: 'ncep_hrrr_conus', days: 3, nearLead: true,  has650: true,  desc: '3 km CONUS · leads near-term (<24h)' },
@@ -841,7 +864,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
       const amPrecip = am.reduce((s, r) => s + (valid(r.precip) ? r.precip : 0), 0);
       const amInversion = am.some(r => r.inversion);
 
-      const eveInWindow = eve.filter(r => r.wLaunch && dirInWindow(r.wLaunch.dir, GLASS_MIN_DIR, GLASS_MAX_DIR) && valid(r.wLaunch.spd) && r.wLaunch.spd >= 4 && r.wLaunch.spd <= CLUB_EDGE_MPH && (!valid(r.sfcGust) || r.sfcGust <= CLUB_GUST_MPH));
+      const gw = glassWindow(SITES[state.siteId]);
+      const eveInWindow = eve.filter(r => r.wLaunch && dirInWindow(r.wLaunch.dir, gw.minDir, gw.maxDir) && valid(r.wLaunch.spd) && r.wLaunch.spd >= gw.minSpd && r.wLaunch.spd <= gw.maxSpd && (!valid(r.sfcGust) || r.sfcGust <= gw.maxGust));
       const eve12kMed = median(eve.map(r => r.w12k && r.w12k.spd));
       const evePrecip = eve.reduce((s, r) => s + (valid(r.precip) ? r.precip : 0), 0);
       const repEve = eve.find(r => r.hour === 18) || eve[Math.floor(eve.length / 2)] || null;
@@ -913,6 +937,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     }
 
     let glass = { status: 'fail', label: 'OUT', reason: '' };
+    const gw = glassWindow(SITES[state.siteId]);
+    const gwDir = gw.minDir + '–' + gw.maxDir + '°';
     const eveDir = lead.repEve && lead.repEve.wLaunch && lead.repEve.wLaunch.dir;
     const eveSpd = lead.repEve && lead.repEve.wLaunch && lead.repEve.wLaunch.spd;
     if (!lead.repEve) {
@@ -920,13 +946,13 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     } else if (lead.evePrecip >= 0.3) {
       glass = { status: 'fail', label: 'OUT', reason: 'Evening precipitation (' + lead.evePrecip.toFixed(1) + ' mm on ' + lead.label + ').' };
     } else if (lead.eveInWindowCount >= 2 && (!valid(lead.eve12kMed) || lead.eve12kMed <= 16)) {
-      glass = { status: 'pass', label: 'ON', reason: 'Laminar W/SW evening flow (' + lead.eveInWindowCount + ' hrs in 230–310°, 4–12 mph; 6 PM ' + (valid(eveSpd) ? Math.round(eveSpd) + ' mph ' + compass(eveDir) : '—') + ') on ' + lead.label + '.' };
+      glass = { status: 'pass', label: 'ON', reason: 'Laminar ' + gw.flow + ' evening flow (' + lead.eveInWindowCount + ' hrs in ' + gwDir + ', ' + gw.minSpd + '–' + gw.maxSpd + ' mph; 6 PM ' + (valid(eveSpd) ? Math.round(eveSpd) + ' mph ' + compass(eveDir) : '—') + ') on ' + lead.label + '.' };
     } else if (lead.eveInWindowCount >= 1) {
-      glass = { status: 'marg', label: 'SOFT', reason: 'Brief W/SW window (' + lead.eveInWindowCount + ' hr in 230–310°; 6 PM ' + (valid(eveSpd) ? Math.round(eveSpd) + ' mph ' + compass(eveDir) : '—') + ') on ' + lead.label + '.' };
+      glass = { status: 'marg', label: 'SOFT', reason: 'Brief ' + gw.flow + ' window (' + lead.eveInWindowCount + ' hr in ' + gwDir + '; 6 PM ' + (valid(eveSpd) ? Math.round(eveSpd) + ' mph ' + compass(eveDir) : '—') + ') on ' + lead.label + '.' };
     } else {
       const dirTxt = valid(eveDir) ? Math.round(eveDir) + '° ' + compass(eveDir) : 'variable';
       const spdTxt = valid(eveSpd) ? Math.round(eveSpd) + ' mph' : '—';
-      glass = { status: 'fail', label: 'OUT', reason: 'No sustained 230–310° glass-off flow (6 PM ' + spdTxt + ' ' + dirTxt + ' on ' + lead.label + ').' };
+      glass = { status: 'fail', label: 'OUT', reason: 'No sustained ' + gwDir + ' glass-off flow (6 PM ' + spdTxt + ' ' + dirTxt + ' on ' + lead.label + ').' };
     }
 
     return {
@@ -1599,7 +1625,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     const lead = ev.lead;
     const rows = [
       ['XC', ev.xc],
-      ['AM sledder', ev.sledder],
+      [site.morningLabel || 'AM sledder', ev.sledder],
       ['Glass-off', ev.glass]
     ];
     h += '<div class="v-modes">' + rows.map(([n, m]) =>
@@ -1618,10 +1644,10 @@ body{padding-bottom:env(safe-area-inset-bottom)}
       return '<button class="day-chip ' + (idx === state.dayIdx ? 'active' : '') + '" data-day="' + idx + '" title="12k midday ' + rng + ' ' + unitLabel() + '">' +
         '<span class="dc-name">' + (d === today ? 'Today' : fmtDateTab(d)) + '</span>' +
         '<span class="dc-12k">12k ' + rng + '</span>' +
-        (ev ? '<span class="dc-dots" aria-label="XC ' + esc(ev.xc.label) + ', sledder ' + esc(ev.sledder.label) + ', glass-off ' + esc(ev.glass.label) + '">' +
+        (ev ? '<span class="dc-dots" aria-label="XC ' + esc(ev.xc.label) + ', ' + (SITES[state.siteId].morningLabel ? 'morning' : 'sledder') + ' ' + esc(ev.sledder.label) + ', glass-off ' + esc(ev.glass.label) + '">' +
           '<i class="' + ev.xc.status + '"></i><i class="' + ev.sledder.status + '"></i><i class="' + ev.glass.status + '"></i></span>' : '') +
         '</button>';
-    }).join('') + '</div><div class="day-legend">12k = midday wind spread (' + unitLabel() + '). Dots: XC · AM sledder · glass-off.</div>';
+    }).join('') + '</div><div class="day-legend">12k = midday wind spread (' + unitLabel() + '). Dots: XC · ' + (SITES[state.siteId].morningLabel || 'AM sledder') + ' · glass-off.</div>';
   }
 
   function renderBriefTab() {
@@ -1685,7 +1711,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
           '<div class="step">' +
             '<div class="step-hd"><span class="step-num">Step 4 · Three Winds (2 PM MT Snapshot · ' + lead.label + ')</span><span class="sub">Valley ≠ Ridge/Launch ≠ 12k Meteo</span></div>' +
             '<div class="three-winds">' +
-              '<div class="wind-box"><div class="lbl">Valley Wind (5,853 ft · 10m)</div><div class="val">' + windCellHtml(rep && rep.wValley) + ' <span>' + (rep && rep.wValley && valid(rep.wValley.dir) ? compass(rep.wValley.dir) + ' (' + Math.round(rep.wValley.dir) + '°)' : '') + '</span></div><div class="note">Gusts: ' + (rep && valid(rep.valGust) ? fmtWind(rep.valGust) + ' ' + unitLabel() : '—') + ' · Temp: ' + (rep && valid(rep.valTemp) ? Math.round(rep.valTemp) + '°F' : '—') + '</div></div>' +
+              '<div class="wind-box"><div class="lbl">' + (site.valleyName ? 'Valley Wind (' + esc(site.valleyName) + ' ' + site.valleyFt.toLocaleString() + ' ft · 10m)' : 'Valley Wind (5,853 ft · 10m)') + '</div><div class="val">' + windCellHtml(rep && rep.wValley) + ' <span>' + (rep && rep.wValley && valid(rep.wValley.dir) ? compass(rep.wValley.dir) + ' (' + Math.round(rep.wValley.dir) + '°)' : '') + '</span></div><div class="note">Gusts: ' + (rep && valid(rep.valGust) ? fmtWind(rep.valGust) + ' ' + unitLabel() : '—') + ' · Temp: ' + (rep && valid(rep.valTemp) ? Math.round(rep.valTemp) + '°F' : '—') + '</div></div>' +
               '<div class="wind-box"><div class="lbl">Ridge / Launch (' + site.elevFt.toLocaleString() + ' ft)</div><div class="val">' + windCellHtml(rep && rep.wLaunch) + ' <span>' + (rep && rep.wLaunch && valid(rep.wLaunch.dir) ? compass(rep.wLaunch.dir) + ' (' + Math.round(rep.wLaunch.dir) + '°)' : '') + '</span></div><div class="note">Gusts: ' + (rep && valid(rep.sfcGust) ? fmtWind(rep.sfcGust) + ' ' + unitLabel() : '—') + ' · Sector: ' + site.sector + '</div></div>' +
               '<div class="wind-box"><div class="lbl">12k Meteo Wind (12,000 ft MSL)</div><div class="val">' + windCellHtml(rep && rep.w12k) + ' <span>' + (rep && rep.w12k && valid(rep.w12k.dir) ? compass(rep.w12k.dir) + ' (' + Math.round(rep.w12k.dir) + '°)' : '') + '</span></div><div class="note">10k (700 hPa): ' + (rep && rep.w10k && valid(rep.w10k.spd) ? fmtWind(rep.w10k.spd) + ' ' + unitLabel() + ' ' + compass(rep.w10k.dir) : '—') + '</div></div>' +
             '</div>' +
@@ -1741,7 +1767,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
           rowHtml('10k · 700 hPa', r => windCellHtml(r.w10k)) +
           rowHtml('Launch (' + (site.elevFt / 1000).toFixed(1) + 'k)', r => windCellHtml(r.wLaunch)) +
           rowHtml('Launch Gusts', r => valid(r.sfcGust) ? '<span class="wcell ' + windClass(r.sfcGust) + '">' + fmtWind(r.sfcGust) + '</span>' : '<span class="w-na">—</span>') +
-          rowHtml('Valley 5.9k', r => windCellHtml(r.wValley)) +
+          rowHtml(site.valleyName ? 'Valley ' + (site.valleyFt / 1000).toFixed(1) + 'k' : 'Valley 5.9k', r => windCellHtml(r.wValley)) +
           rowHtml('Valley Temp °F', r => valid(r.valTemp) ? Math.round(r.valTemp) + '°' : '—') +
           rowHtml('10k Temp °F', r => r.w10k && valid(r.w10k.temp) ? Math.round(r.w10k.temp) + '°' : '—') +
           rowHtml('12k Temp °F', r => r.w12k && valid(r.w12k.temp) ? Math.round(r.w12k.temp) + '°' : '—') +

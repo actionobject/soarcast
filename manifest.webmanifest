@@ -1,7 +1,7 @@
 {
   "name": "Soarcast",
   "short_name": "Soarcast",
-  "description": "Wood River Valley paragliding forecast for Sun Peak, Bald Mountain, and Wood River.",
+  "description": "Wood River Valley paragliding forecast for Sun Peak, Bald Mountain, Wood River, and Sky Ridge.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
