@@ -1,6 +1,8 @@
-/* Soarcast service worker: cache the app shell, keep the last live forecast. */
-const SHELL_CACHE = 'soarcast-shell-v5';
-const DATA_CACHE = 'soarcast-data-v5';
+/* Soarcast service worker: cache the full app shell so the app opens offline,
+   and keep the last live responses from the forecast sources as a fallback.
+   Saved per-site forecasts themselves are kept by the page in IndexedDB. */
+const SHELL_CACHE = 'soarcast-shell-v6';
+const DATA_CACHE = 'soarcast-data-v6';
 const SHELL = [
   './',
   './index.html',
@@ -20,9 +22,14 @@ const API_HOSTS = [
   'aviationweather.gov'
 ];
 
+// View counting (GoatCounter) is never cached or intercepted.
+const STATS_HOSTS = ['gc.zgo.at', 'soarcast.goatcounter.com'];
+
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(SHELL_CACHE)
+      .then(cache => cache.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -52,7 +59,7 @@ async function networkFirst(request, cacheName) {
   const cache = await caches.open(cacheName);
   try {
     const fresh = await fetch(request);
-    if (fresh && fresh.ok) cache.put(request, fresh.clone());
+    if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(() => {});
     return fresh;
   } catch (err) {
     const cached = await cache.match(request);
@@ -63,11 +70,29 @@ async function networkFirst(request, cacheName) {
 
 async function cacheFirst(request) {
   const cache = await caches.open(SHELL_CACHE);
-  const cached = await cache.match(request);
+  const cached = await cache.match(request, { ignoreSearch: true });
   if (cached) return cached;
   const fresh = await fetch(request);
-  if (fresh && fresh.ok) cache.put(request, fresh.clone());
+  if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(() => {});
   return fresh;
+}
+
+async function navigateNetworkFirst(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  try {
+    const fresh = await fetch(request);
+    if (fresh && fresh.ok) {
+      const copy = fresh.clone();
+      cache.put('./index.html', copy).catch(() => {});
+    }
+    return fresh;
+  } catch (err) {
+    const cached = (await cache.match('./index.html')) || (await cache.match('./'));
+    if (cached) return cached;
+    return new Response('<!doctype html><meta name="viewport" content="width=device-width"><title>Soarcast</title><body style="background:#0a111b;color:#fff;font-family:sans-serif;padding:24px"><h1>Soarcast</h1><p>Soarcast is offline and has not been saved on this device yet. Open it once with a connection.</p>', {
+      status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' }
+    });
+  }
 }
 
 self.addEventListener('fetch', event => {
@@ -75,15 +100,10 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+  if (STATS_HOSTS.includes(url.hostname)) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).then(fresh => {
-        const copy = fresh.clone();
-        caches.open(SHELL_CACHE).then(cache => cache.put('./index.html', copy));
-        return fresh;
-      }).catch(() => caches.match('./index.html').then(cached => cached || caches.match('./')))
-    );
+    event.respondWith(navigateNetworkFirst(request));
     return;
   }
 
@@ -93,7 +113,7 @@ self.addEventListener('fetch', event => {
   }
 
   if (url.origin === self.location.origin) {
-    if (url.pathname.endsWith('/sw.js') || url.pathname.endsWith('sw.js')) {
+    if (url.pathname.endsWith('sw.js')) {
       event.respondWith(networkFirst(request, SHELL_CACHE));
       return;
     }

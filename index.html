@@ -469,13 +469,14 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   const FT_PER_M = 3.28084;
   const SNAP_PREFIX = 'soarcast_forecast_v1_';
   const nativeFetch = window.fetch.bind(window);
+  let cachedHits = 0;
 
   window.fetch = async function soarcastFetch(input, init) {
     const url = typeof input === 'string' ? input : (input && input.url) || '';
     const isApi = /api\.open-meteo\.com|ensemble-api\.open-meteo\.com|api\.weather\.gov|mesonet\.agron\.iastate\.edu|aviationweather\.gov/.test(url);
     const opts = isApi ? Object.assign({}, init || {}, { cache: 'no-store' }) : init;
     const res = await nativeFetch(input, opts);
-    if (res && res.headers && res.headers.get('X-Soarcast-From-Cache') === '1') state.fromCache = true;
+    if (res && res.headers && res.headers.get('X-Soarcast-From-Cache') === '1') cachedHits++;
     return res;
   };
   const CLUB_EDGE_MPH = 12;
@@ -1320,7 +1321,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     return out;
   }
 
-  async function fetchAviation() {
+  async function fetchAviation(target) {
+    target = target || state;
     const av = { metar: null, taf: null, sigmet: null };
     // METAR: NWS station observations (CORS-open). aviationweather.gov JSON is tried first but sends no CORS header.
     try {
@@ -1403,7 +1405,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
       });
       av.sigmet = { ok: true, active, checked };
     } catch (err) { av.sigmet = { ok: false, error: String(err) }; }
-    state.av = av;
+    target.av = av;
   }
 
   function reflowAfd(body) {
@@ -1544,7 +1546,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     return out;
   }
 
-  async function fetchNws(site) {
+  async function fetchNws(site, target) {
+    target = target || state;
     const headers = { 'Accept': 'application/geo+json' };
     try {
       const [afdListRes, alertRes] = await Promise.all([
@@ -1554,14 +1557,14 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 
       if (alertRes.ok) {
         const aj = await alertRes.json();
-        state.alerts = (aj.features || []).map(f => ({
+        target.alerts = (aj.features || []).map(f => ({
           event: f.properties && f.properties.event,
           headline: f.properties && f.properties.headline,
           severity: f.properties && f.properties.severity,
           expires: f.properties && f.properties.expires
         }));
       } else {
-        state.alerts = [];
+        target.alerts = [];
       }
 
       if (!afdListRes.ok) throw new Error('AFD list HTTP ' + afdListRes.status);
@@ -1573,13 +1576,14 @@ body{padding-bottom:env(safe-area-inset-bottom)}
       const prod = await prodRes.json();
       const text = prod.productText || '';
       const sections = parseAfdSections(text);
-      state.afd = { ok: true, issued: prod.issuanceTime, text, sections };
+      target.afd = { ok: true, issued: prod.issuanceTime, text, sections };
     } catch (err) {
-      state.afd = { ok: false, error: String(err) };
+      target.afd = { ok: false, error: String(err) };
     }
   }
 
-  async function fetchStations(site) {
+  async function fetchStations(site, target) {
+    target = target || state;
     try {
       let res = null, lastErr = null;
       for (let attempt = 0; attempt < 3; attempt++) {
@@ -1610,9 +1614,9 @@ body{padding-bottom:env(safe-area-inset-bottom)}
         }))
         .filter(s => s.distMi <= 95)
         .sort((a, b) => a.distMi - b.distMi);
-      state.stations = { ok: true, list: rows };
+      target.stations = { ok: true, list: rows };
     } catch (err) {
-      state.stations = { ok: false, error: String(err), list: [] };
+      target.stations = { ok: false, error: String(err), list: [] };
     }
   }
 
@@ -1621,7 +1625,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     return d.toLocaleString('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' MT';
   }
 
-  function setOfflineBanner(kind) {
+  function setOfflineBanner(kind, siteId) {
     const el = $('offline-banner');
     if (!el) return;
     if (!kind) {
@@ -1632,9 +1636,12 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     const when = fmtFetched(state.fetchedAt);
     el.hidden = false;
     if (kind === 'refreshing') {
-      el.innerHTML = '<b>Last forecast</b> fetched ' + when + ' · refreshing live data…';
+      el.innerHTML = '<b>Saved forecast</b> · fetched ' + when + ' · checking for live data…';
+    } else if (kind === 'nosaved') {
+      const name = SITES[siteId || state.siteId].name;
+      el.innerHTML = '<b>Offline</b> · no saved forecast for ' + esc(name) + ' yet. It will load when a network is available.';
     } else {
-      el.innerHTML = '<b>Offline</b> · showing forecast fetched ' + when + '. Live data will reload when a network is available.';
+      el.innerHTML = '<b>Offline</b> · showing saved forecast, fetched ' + when + '. Live data will reload when a network is available.';
     }
   }
 
@@ -1664,36 +1671,131 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     return snap;
   }
 
-  function snapshotPayload() {
+  // ---- Saved forecasts (offline) -------------------------------------------
+  // Each site's last successful forecast is kept in IndexedDB (snapshots are ~1 MB
+  // each, too big for localStorage across four sites). Older localStorage
+  // snapshots are still read as a fallback.
+  const IDB_NAME = 'soarcast-offline';
+  const IDB_STORE = 'forecasts';
+  const SNAP_FRESH_MS = 30 * 60 * 1000;
+  let idbPromise = null;
+  const memSnaps = {};
+
+  function openSnapDb() {
+    if (idbPromise) return idbPromise;
+    idbPromise = new Promise(resolve => {
+      try {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => { const db = req.result; if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+        req.onblocked = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+    return idbPromise;
+  }
+
+  async function idbRead(siteId) {
+    const db = await openSnapDb();
+    if (!db) return null;
+    return new Promise(resolve => {
+      try {
+        const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(siteId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+
+  async function idbWrite(siteId, snap) {
+    const db = await openSnapDb();
+    if (!db) return false;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(snap, siteId);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+        tx.onabort = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  // Store only model rows; byDate holds the same row objects and is rebuilt on load.
+  function packModels(models) {
+    const out = {};
+    Object.keys(models || {}).forEach(k => {
+      const m = models[k];
+      if (!m) return;
+      out[k] = m.ok ? { ok: true, rows: m.rows || [] } : { ok: false, error: m.error || '', rows: [] };
+    });
+    return out;
+  }
+
+  function unpackModels(models) {
+    const out = {};
+    Object.keys(models || {}).forEach(k => {
+      const m = models[k];
+      if (!m) return;
+      if (!m.ok) { out[k] = { ok: false, error: m.error || '', rows: [], byDate: {} }; return; }
+      if (m.byDate && Object.keys(m.byDate).length) { out[k] = m; return; }
+      const rows = m.rows || [];
+      const byDate = {};
+      rows.forEach(r => { (byDate[r.date] || (byDate[r.date] = [])).push(r); });
+      out[k] = { ok: true, rows, byDate };
+    });
+    return out;
+  }
+
+  function snapshotPayload(siteId, data) {
+    data = data || state;
     return {
-      version: 1,
-      siteId: state.siteId,
-      fetchedAt: state.fetchedAt ? state.fetchedAt.toISOString() : null,
-      models: state.models,
-      dates: state.dates,
-      afd: state.afd,
-      alerts: state.alerts,
-      stations: state.stations,
-      av: state.av
+      version: 2,
+      siteId: siteId || state.siteId,
+      fetchedAt: (data.fetchedAt instanceof Date ? data.fetchedAt : new Date()).toISOString(),
+      models: packModels(data.models),
+      dates: data.dates || [],
+      afd: data.afd || null,
+      alerts: data.alerts || [],
+      stations: data.stations || null,
+      av: data.av || null
     };
   }
 
-  function saveSnapshot() {
-    try {
-      localStorage.setItem(SNAP_PREFIX + state.siteId, JSON.stringify(snapshotPayload()));
-    } catch (e) { /* quota or private mode */ }
+  async function saveSnapshotFor(siteId, data) {
+    const snap = snapshotPayload(siteId, data);
+    memSnaps[siteId] = snap;
+    const ok = await idbWrite(siteId, snap);
+    if (!ok) {
+      try { localStorage.setItem(SNAP_PREFIX + siteId, JSON.stringify(snap)); } catch (e) { /* quota or private mode */ }
+    } else {
+      try { localStorage.removeItem(SNAP_PREFIX + siteId); } catch (e) {}
+    }
   }
 
-  function loadSnapshot(siteId) {
+  function saveSnapshot() {
+    return saveSnapshotFor(state.siteId, state).catch(() => {});
+  }
+
+  function readLocalSnapshot(siteId) {
     try {
-      const raw = localStorage.getItem(SNAP_PREFIX + (siteId || state.siteId));
+      const raw = localStorage.getItem(SNAP_PREFIX + siteId);
       if (!raw) return null;
-      const snap = reviveDates(JSON.parse(raw));
-      if (!snap || snap.siteId !== (siteId || state.siteId)) return null;
+      const snap = JSON.parse(raw);
+      return snap && snap.siteId === siteId ? snap : null;
+    } catch (e) { return null; }
+  }
+
+  async function loadSnapshot(siteId) {
+    siteId = siteId || state.siteId;
+    let snap = memSnaps[siteId] || await idbRead(siteId) || readLocalSnapshot(siteId);
+    if (!snap || snap.siteId !== siteId) return null;
+    try {
+      snap = reviveDates(JSON.parse(JSON.stringify(snap)));
+      snap.models = unpackModels(snap.models);
       return snap;
-    } catch (e) {
-      return null;
-    }
+    } catch (e) { return null; }
   }
 
   function applySnapshot(snap) {
@@ -1707,12 +1809,26 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     if (state.dayIdx >= state.dates.length) state.dayIdx = 0;
   }
 
+  function clearForecast() {
+    state.models = {};
+    state.dates = [];
+    state.afd = null;
+    state.alerts = [];
+    state.stations = null;
+    state.av = null;
+    state.fetchedAt = null;
+  }
+
   function forecastLoaded() {
     const modelsOk = MODELS.some(m => state.models[m.key] && state.models[m.key].ok);
     const afdOk = state.afd && state.afd.ok;
     const stOk = state.stations && state.stations.ok;
     const avOk = state.av && ((state.av.metar && state.av.metar.ok) || (state.av.taf && state.av.taf.ok));
     return !!(modelsOk || afdOk || stOk || avOk);
+  }
+
+  function modelsLoadedIn(data) {
+    return MODELS.some(m => data.models[m.key] && data.models[m.key].ok);
   }
 
   function stampLive() {
@@ -1725,61 +1841,160 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 
   function stampCached() {
     if (!state.fetchedAt) {
-      $('stamp').textContent = 'Cached forecast';
+      $('stamp').textContent = forecastLoaded() ? 'Saved forecast' : 'No saved forecast';
       return;
     }
-    $('stamp').textContent = 'Fetched ' + state.fetchedAt.toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }) + ' MT';
+    $('stamp').textContent = 'Saved ' + state.fetchedAt.toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }) + ' MT';
   }
 
-  async function fetchAll() {
-    const site = SITES[state.siteId];
+  // Show this site's saved forecast straight away (before any network attempt).
+  async function showSavedFor(siteId, kind) {
+    const snap = await loadSnapshot(siteId);
+    if (state.siteId !== siteId) return false;
+    if (snap) {
+      applySnapshot(snap);
+      state.offline = kind === 'offline';
+      setOfflineBanner(kind, siteId);
+      stampCached();
+      render();
+      return true;
+    }
+    return false;
+  }
+
+  let fetchSeq = 0;
+
+  async function fetchAll(opts) {
+    opts = opts || {};
+    const siteId = state.siteId;
+    const site = SITES[siteId];
+    const seq = ++fetchSeq;
+    const current = () => seq === fetchSeq && state.siteId === siteId;
+
+    if (!navigator.onLine) {
+      // Offline: never wait on the network; show what was saved for this site.
+      const shown = await showSavedFor(siteId, 'offline');
+      if (!current()) return;
+      if (!shown) {
+        if (!forecastLoaded()) clearForecast();
+        state.offline = true;
+        setOfflineBanner(forecastLoaded() ? 'offline' : 'nosaved', siteId);
+        stampCached();
+      }
+      $('refresh-btn').classList.remove('spin');
+      render();
+      return;
+    }
+
     $('refresh-btn').classList.add('spin');
-    $('stamp').textContent = 'Refreshing…';
-    state.fromCache = false;
+    if (!opts.silent) $('stamp').textContent = 'Refreshing…';
+
+    const bag = { models: {}, dates: [], afd: null, alerts: [], stations: null, av: null, fetchedAt: null };
+    const hitsBefore = cachedHits;
 
     const modelPromises = MODELS.map(async m => {
       try {
         const res = await fetch(buildOmUrl(site, m));
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const raw = await res.json();
-        state.models[m.key] = parseModelData(raw, site, m);
+        bag.models[m.key] = parseModelData(raw, site, m);
       } catch (err) {
-        state.models[m.key] = { ok: false, error: String(err), rows: [], byDate: {} };
+        bag.models[m.key] = { ok: false, error: String(err), rows: [], byDate: {} };
       }
     });
 
-    await Promise.all([...modelPromises, fetchNws(site), fetchStations(site), fetchAviation()]);
+    await Promise.all([...modelPromises, fetchNws(site, bag), fetchStations(site, bag), fetchAviation(bag)]);
 
     const dateSet = new Set();
     for (const m of MODELS) {
-      const md = state.models[m.key];
+      const md = bag.models[m.key];
       if (md && md.ok) Object.keys(md.byDate).forEach(d => dateSet.add(d));
     }
-    state.dates = [...dateSet].sort().slice(0, 7);
-    if (state.dayIdx >= state.dates.length) state.dayIdx = 0;
+    bag.dates = [...dateSet].sort().slice(0, 7);
+    const fromCache = cachedHits > hitsBefore;
 
-    const liveOk = forecastLoaded() && !state.fromCache && navigator.onLine;
+    const liveOk = modelsLoadedIn(bag) && !fromCache && navigator.onLine;
     if (liveOk) {
-      state.fetchedAt = new Date();
+      bag.fetchedAt = new Date();
+      await saveSnapshotFor(siteId, bag);
+    }
+    if (!current()) return;
+
+    if (liveOk) {
+      state.models = bag.models;
+      state.afd = bag.afd;
+      state.alerts = bag.alerts;
+      state.stations = bag.stations;
+      state.av = bag.av;
+      state.dates = bag.dates;
+      if (state.dayIdx >= state.dates.length) state.dayIdx = 0;
+      state.fetchedAt = bag.fetchedAt;
       state.offline = false;
-      saveSnapshot();
       setOfflineBanner(null);
       stampLive();
+      prefetchOtherSites();
     } else {
-      const snap = loadSnapshot(state.siteId);
-      if (!forecastLoaded() && snap) applySnapshot(snap);
-      else if (snap && snap.fetchedAt) state.fetchedAt = snap.fetchedAt;
+      // Live data did not arrive (offline, or served from the service worker cache).
+      const snap = await loadSnapshot(siteId);
+      if (!current()) return;
+      if (snap) {
+        applySnapshot(snap);
+      } else if (modelsLoadedIn(bag) || (bag.afd && bag.afd.ok)) {
+        state.models = bag.models; state.afd = bag.afd; state.alerts = bag.alerts;
+        state.stations = bag.stations; state.av = bag.av; state.dates = bag.dates;
+      }
       state.offline = true;
       if (forecastLoaded()) {
-        setOfflineBanner('offline');
+        setOfflineBanner('offline', siteId);
         stampCached();
       } else {
-        setOfflineBanner(null);
-        $('stamp').textContent = 'Live data unavailable';
+        setOfflineBanner('nosaved', siteId);
+        $('stamp').textContent = 'No saved forecast';
       }
     }
     $('refresh-btn').classList.remove('spin');
     render();
+  }
+
+  // While online, quietly save fresh forecasts for the other sites so each one
+  // is available offline, even if it was not opened.
+  let prefetching = false;
+  async function prefetchOtherSites() {
+    if (prefetching || !navigator.onLine) return;
+    prefetching = true;
+    try {
+      for (const id of Object.keys(SITES)) {
+        if (!navigator.onLine) break;
+        if (id === state.siteId) continue;
+        const have = await loadSnapshot(id);
+        if (have && have.fetchedAt && Date.now() - have.fetchedAt.getTime() < SNAP_FRESH_MS && modelsLoadedIn(have)) continue;
+        const site = SITES[id];
+        const bag = { models: {}, dates: [], afd: null, alerts: [], stations: null, av: null, fetchedAt: null };
+        const hitsBefore = cachedHits;
+        await Promise.all([
+          ...MODELS.map(async m => {
+            try {
+              const res = await fetch(buildOmUrl(site, m));
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              bag.models[m.key] = parseModelData(await res.json(), site, m);
+            } catch (err) {
+              bag.models[m.key] = { ok: false, error: String(err), rows: [], byDate: {} };
+            }
+          }),
+          fetchNws(site, bag), fetchStations(site, bag), fetchAviation(bag)
+        ]);
+        if (cachedHits > hitsBefore || !navigator.onLine || !modelsLoadedIn(bag)) continue;
+        const dateSet = new Set();
+        for (const m of MODELS) {
+          const md = bag.models[m.key];
+          if (md && md.ok) Object.keys(md.byDate).forEach(d => dateSet.add(d));
+        }
+        bag.dates = [...dateSet].sort().slice(0, 7);
+        bag.fetchedAt = new Date();
+        await saveSnapshotFor(id, bag);
+      }
+    } catch (e) { /* background only */ }
+    prefetching = false;
   }
 
   function esc(str) {
@@ -2117,21 +2332,31 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     $('choices').hidden = !open;
     $('site-btn').setAttribute('aria-expanded', String(open));
   };
-  $('choices').onclick = e => {
+  $('choices').onclick = async e => {
     const btn = e.target.closest('[data-site]');
     if (!btn) return;
+    if (btn.dataset.site === state.siteId) { $('choices').hidden = true; return; }
     state.siteId = btn.dataset.site;
     localStorage.setItem('soarcast_site', state.siteId);
     $('choices').hidden = true;
     $('site-btn').setAttribute('aria-expanded', 'false');
-    const snap = loadSnapshot(state.siteId);
+    const siteId = state.siteId;
+    fetchSeq++;
+    // Never leave the previous site's forecast on screen under the new site's name.
+    const snap = await loadSnapshot(siteId);
+    if (state.siteId !== siteId) return;
     if (snap) {
       applySnapshot(snap);
       state.offline = true;
-      setOfflineBanner(navigator.onLine ? 'refreshing' : 'offline');
+      setOfflineBanner(navigator.onLine ? 'refreshing' : 'offline', siteId);
       stampCached();
-      render();
+    } else {
+      clearForecast();
+      setOfflineBanner(navigator.onLine ? null : 'nosaved', siteId);
+      $('stamp').textContent = navigator.onLine ? 'Refreshing…' : 'No saved forecast';
     }
+    renderHeaderAndHero();
+    render();
     fetchAll();
   };
   document.addEventListener('click', () => {
@@ -2157,28 +2382,34 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   $('home-link').onclick = e => { e.preventDefault(); state.tab = 'brief'; location.hash = 'brief'; render(); };
 
   window.addEventListener('offline', () => {
-    if (forecastLoaded()) {
-      state.offline = true;
-      setOfflineBanner('offline');
-      stampCached();
-    }
+    state.offline = true;
+    setOfflineBanner(forecastLoaded() ? 'offline' : 'nosaved', state.siteId);
+    if (forecastLoaded() || !state.fetchedAt) stampCached();
   });
   window.addEventListener('online', () => { fetchAll(); });
+  // Installed apps resumed from the background: refresh if the saved forecast is old.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !navigator.onLine) return;
+    if (!state.fetchedAt || state.offline || Date.now() - state.fetchedAt.getTime() > 15 * 60 * 1000) fetchAll({ silent: true });
+  });
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
   renderHeaderAndHero();
-  const bootSnap = loadSnapshot(state.siteId);
-  if (bootSnap) {
-    applySnapshot(bootSnap);
-    state.offline = !navigator.onLine;
-    setOfflineBanner(navigator.onLine ? 'refreshing' : 'offline');
-    stampCached();
-    render();
-  }
-  fetchAll();
+  (async () => {
+    const siteId = state.siteId;
+    const bootSnap = await loadSnapshot(siteId);
+    if (bootSnap && state.siteId === siteId && !forecastLoaded()) {
+      applySnapshot(bootSnap);
+      state.offline = !navigator.onLine;
+      setOfflineBanner(navigator.onLine ? 'refreshing' : 'offline', siteId);
+      stampCached();
+      render();
+    }
+    fetchAll({ silent: !!bootSnap });
+  })();
 })();
 </script>
 <script data-goatcounter="https://soarcast.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
