@@ -354,6 +354,9 @@ th.row-h,td.row-h{min-width:0}
 .taf-c .tc-when{display:inline;white-space:nowrap;font-weight:700;color:var(--text)}
 .taf-c .tc-body .tag{font-size:.66rem;padding:0 5px;vertical-align:1px}
 nav.tabs button{padding:9px 10px}
+/* Six tabs incl. Sites: fit the strip on phones without a hidden tab */
+@media(max-width:430px){nav.tabs{gap:4px}nav.tabs button{padding:9px 7px;font-size:.85rem}}
+@media(max-width:345px){nav.tabs button{padding:9px 5px;font-size:.8rem}}
 
 @media(max-width:560px){
   .cmp-tbl th.row-h,.cmp-tbl td.row-h{width:64px;min-width:64px}
@@ -372,6 +375,31 @@ header{padding-top:env(safe-area-inset-top)}
 body{padding-bottom:env(safe-area-inset-bottom)}
 .offline-banner{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--warn-bg);border:1px solid var(--warn-bd);color:#ffe3b8;font-size:.82rem;line-height:1.4}
 .offline-banner b{color:var(--warm)}
+
+/* Club site briefs (Sites tab) */
+.club-intro{margin-bottom:12px}
+.club-intro p{margin:0 0 8px;line-height:1.45}
+.club-intro b{color:var(--text)}
+.club-jump{display:flex;flex-wrap:wrap;gap:6px}
+.club-jump button{font-size:.78rem;padding:5px 9px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2);color:var(--sky)}
+.club-list{display:grid;gap:12px}
+.club-brief{overflow-wrap:anywhere}
+.club-tag{margin:0 0 8px;font-size:.86rem;color:var(--soft);font-style:italic;line-height:1.45}
+.club-notice{margin:0 0 10px;padding:8px 10px;border-radius:9px;background:var(--warn-bg);border:1px solid var(--warn-bd);color:#ffe3b8;font-size:.82rem;line-height:1.45}
+.club-facts{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:5px 10px;margin:0 0 10px;font-size:.84rem;line-height:1.4}
+.club-facts dt{color:var(--soft)}
+.club-facts dd{margin:0;color:var(--text)}
+.club-sec{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.club-sec h3{margin:0 0 4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.6px;color:var(--accent)}
+.club-sec ul,.club-general ul{margin:0;padding-left:18px;font-size:.85rem;line-height:1.5;color:#dce6f3}
+.club-sec li,.club-general li{margin-bottom:4px}
+.club-links,.sb-links.club{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.club-links a{font-size:.78rem;padding:4px 9px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2);color:var(--sky)}
+.club-general{margin-top:12px}
+.club-general>summary{cursor:pointer;font-weight:650;font-size:.9rem}
+.club-general ul{margin-top:8px}
+.club-general a{color:var(--sky)}
+.sitebar .sb-club{margin-top:4px}
 </style>
 </head>
 <body>
@@ -423,7 +451,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   <div id="offline-banner" class="offline-banner" hidden></div>
   <div class="sitebar" id="sitebar"></div>
 
-  <nav class="tabs" id="tabs" aria-label="Forecast views"></nav>
+  <nav class="tabs" id="tabs" aria-label="Forecast views and site info"></nav>
   <div id="view"><div class="loading">Fetching live Open-Meteo models, NWS Pocatello AFD, and Wood River stations…</div></div>
 
   <footer>
@@ -540,12 +568,203 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     { key: 'wn2',   label: 'WN2',   om: 'google_weathernext2_ensemble_mean', days: 7, nearLead: false, has650: false, ensemble: true, desc: 'Google WeatherNext 2 ensemble mean' }
   ];
 
+
+  // Club site briefs from Sun Valley Paragliders (sunvalleyparagliders.org), read Dec 20, 2026.
+  // Text is paraphrased or quoted from the club pages; each brief links back to its page.
+  const CLUB_URL = 'https://www.sunvalleyparagliders.org/';
+  const CLUB_WIND_ALL = 'Minimum 0 mph · ideal 6 mph · maximum 12 mph · gust 18 mph';
+  const CLUB_BALDY_NOTICE = '<b>Baldy is currently a closed site.</b> The club says it is still unable to meet the insurance demands of AIG, so paragliders remain unable to ride the lifts or land on Sun Valley property. For hike &amp; fly on Baldy, the club asks members and visiting pilots to obey Sun Valley’s uphill traffic regulations, not to fly during operating hours from any in-bounds areas on Baldy, and “most importantly not to land on Sun Valley property.”';
+  const CLUB_SITES = [
+    {
+      id: 'sunpeak', name: 'Sun Peak', forecastId: 'sunpeak', url: CLUB_URL + 'sun-peak',
+      tagline: 'Hike &amp; fly site located in Sun Valley ID',
+      facts: [
+        ['Elevation', '7,610’'],
+        ['Landing zone', '6,000’ (1,600’ below)'],
+        ['Parking', '<a href="https://goo.gl/maps/kADwVJ8A6QN46hcE7" target="_blank" rel="noopener">Club map link ↗</a>'],
+        ['Requirements', 'P3 or P2 with site intro'],
+        ['Wind speed', CLUB_WIND_ALL],
+        ['Wind direction', '90–270°'],
+        ['Glide to LZ', '2:1 glide ratio to reach LZ from launch']
+      ],
+      sections: [
+        ['Description', [
+          'The club’s “most convenient and reliable hike and fly site for wings of all sizes.” It sits on the most SW prominence of the Boulder Mountains, overlooking Sun Valley and Trail Cr. road.',
+          'Used mostly in summer, but also a winter option for those who enjoy boot-packing.',
+          'Club members use Sun Peak to start XC flights before they can drive up Baldy, “or currently a lot because Baldy is closed.”'
+        ]],
+        ['Launch &amp; landing', [
+          'Launch aspects: E, S and W; “you can even get off to the North if you are experienced.”',
+          'Summer evenings can provide good soaring.',
+          'LZ at 6,000’ (1,600’ below launch), a 2:1 glide from launch.'
+        ]],
+        ['Access', ['Parking: see the club’s map link above.']],
+        ['Hazards', [
+          'Sun Peak “stands in the middle of the valley wind, so launching here mid day in the summer is not advisable.”',
+          'On high pressure days Sun Peak “can get really violent dust devils”; the club urges great caution for pilots new to the site or flying it on high pressure days.'
+        ]],
+        ['Rules', [
+          'Do not land on the golf course.',
+          'Do not come in low to the active firing range nearby on Trail Cr road, and do not land there.'
+        ]]
+      ]
+    },
+    {
+      id: 'baldy', name: 'Bald Mountain (Baldy)', forecastId: 'baldy', url: CLUB_URL + 'baldy',
+      tagline: '“Baldy” is our primary launch, home of multiple national records, and the preeminent XC paragliding site in Idaho',
+      notice: CLUB_BALDY_NOTICE,
+      facts: [
+        ['Elevation', '9,150’'],
+        ['Landing zone', '5,700’ (3,400 below)'],
+        ['Requirements', 'P3 (or P2 only when accompanied by local club member)'],
+        ['Wind speed (all launches)', CLUB_WIND_ALL],
+        ['Wing types', 'Paraglider, hang glider'],
+        ['Glide to LZ', '6.5:1 glide ratio to reach the Bailout LZ or Hulen Meadows LZ from Double D Launch']
+      ],
+      sections: [
+        ['Launch directions', [
+          'Christmas Ridge/DD: 60–200° (ideal 100–130°)',
+          'Alabama: 230–310° (ideal 270°)',
+          'HunRun: 320°',
+          'Warm Springs: 330–60° (ideal 20°)',
+          'Easter Bowl: 110–160° (ideal 140°)',
+          'Limelight: 350–20°',
+          'Heaven: 290°'
+        ]],
+        ['Access', [
+          'Normally by Sun Valley’s high-speed gondola and ski lifts in winter and summer, but “NOT currently for flying!”',
+          'Most launch sites are a short walk from the top of the lifts. Between May and October Baldy is also accessible via Fly Sun Valley’s special use permit to drive up the resort.',
+          'Visiting pilots page: lift access (foot passes for sale at River Run base lodge), Fly Sun Valley’s permitted vehicle “Chuck’s Truck” ($20/ride), or foot.'
+        ]],
+        ['Launch &amp; landing', [
+          'The club says the MAIN LZ in the River Run parking lot “is no longer usable!” The two closest landings, each needing more than a 6:1 glide, are the “Bailout LZ” near the hospital and the Hulen Meadows LZ.',
+          'Hulen Meadows LZ needs a 6.5:1 glide and “is not recommended with Mini wings or when a north wind is present.”',
+          'The regulations section also lists an alternate landing zone: the sports fields at the Hemingway School/Atkinson Park.'
+        ]],
+        ['Pilot level', [
+          'Competent P3 pilots with some mountain flying experience should feel comfortable after a site briefing by an experienced local club member. The site “requires advanced skills as conditions can change quickly,” in a complex mountain and desert setting.'
+        ]],
+        ['Bald Mountain flying regulations', [
+          'Current, active USHPA membership and Para 3 (Intermediate) rating required. P2 sponsorship is available for local pilots; the sponsoring/chaperoning pilot must hold a valid USHPA instructor rating or at least P4.',
+          'Current Sun Valley Paragliding Club membership required. Carry the SVP membership card at all times and show it to Sun Valley Company mountain personnel, a club officer or site monitor on request.',
+          'All “first flights” from Bald Mountain must be made with an authorized club member, after a thorough review of flight rules, authorized launches and landing zones.',
+          'In WINTER, all flights must be airborne no later than 3:30 p.m. (launching after 3:30 p.m. is prohibited).',
+          'Keep at least 150’ (50 m) clearance, vertical and horizontal, from mountain structures, in-bounds ski runs, guests/people, lift facilities, etc.',
+          'Helmets, reserve parachutes and radios (USHPA frequency 151.925) are mandatory. A cell phone may be carried instead of a radio. A reserve is not required for speed/mini wings.',
+          'Authorized winter launches: Heaven, Little Easter, Hun-Run and Limelight. Additional summer launches: Christmas Ridge, College, Alabama, Indiana, Little Swindon.',
+          'Landings are prohibited at any time on SV Company property in the Warm Springs area or the River Run area.',
+          'Reckless conduct or rule violations may result in revocation of membership and flight privileges.',
+          'Local P2 pilots may fly Baldy unsupervised if they have at least 75 logged flights, 25 of them from Bald Mountain, show suitable skills to a local instructor, and the instructor’s recommendation is approved by the board. They still must not fly alone.'
+        ]]
+      ],
+      more: [['Visiting pilots page ↗', CLUB_URL + 'visiting-pilots']]
+    },
+    {
+      id: 'skyridge', name: 'Sky Ridge', forecastId: 'skyridge', url: CLUB_URL + 'sky-ridge',
+      tagline: 'Ridge soaring site accessible by 4x4 vehicle or by hiking',
+      facts: [
+        ['Elevation', '6,800’'],
+        ['Landing zone', '5,600’ (2,200’ below)'],
+        ['LZ &amp; parking', '<a href="https://goo.gl/maps/a7hedVC5WzsPkP1w5" target="_blank" rel="noopener">Club map link ↗</a>'],
+        ['Requirements', 'P3 (or P2 with member site intro)'],
+        ['Wind speed', CLUB_WIND_ALL],
+        ['Ideal wind direction', '180–230°'],
+        ['Wing types', 'Paraglider, hang glider, miniwing'],
+        ['Glide to LZ', '5.6:1 glide ratio to reach LZ from launch']
+      ],
+      sections: [
+        ['Description', ['“Sky Ridge is a glorious glass off site.”']],
+        ['Access', ['By 4x4 vehicle or hiking. The club says SVPG is working on making the road better and on putting a weather station at the launch.']],
+        ['Rules', ['“Please respect private property.”']]
+      ]
+    },
+    {
+      id: 'king', name: 'King Mountain', forecastId: null, url: CLUB_URL + 'king',
+      tagline: 'Legendary big air free flight site in the Lost River Mountains near Moore, Idaho.',
+      notice: 'A flight park <b>not associated, managed, or maintained in any form by Sun Valley Paragliders</b>. Info only: Soarcast does not forecast King Mountain.',
+      facts: [
+        ['Location', 'Moore, Idaho'],
+        ['Elevation', '10,612’ (as listed by the club)'],
+        ['Launch', '7,400’'],
+        ['Landing zone', '5,600’'],
+        ['LZ &amp; parking', '<a href="https://goo.gl/maps/3Gyrb5vi528xSqF69" target="_blank" rel="noopener">Club map link ↗</a>'],
+        ['Requirements', 'P3 recommended; the site is not maintained by Sun Valley Paragliders']
+      ],
+      sections: [
+        ['Description', [
+          'King Mountain is at the south end of the 70-mile-long Lost River Range, which separates the Big Lost River and Little Lost River valleys.',
+          'The range averages 5,000–6,000 ft of vertical relief and holds 7 of Idaho’s 9 peaks over 12,000’. It is made of folded Proterozoic and Paleozoic sedimentary rocks on the steep west side, with high alpine lakes on the east side.'
+        ]],
+        ['Wind guidance', ['The club page gives no wind speed or direction parameters for King Mountain.']]
+      ],
+      more: [['King Mountain Glider Park ↗', 'http://www.kingmountaingliderpark.com/']]
+    },
+    {
+      id: 'mindbender', name: 'Mind Bender', forecastId: null, url: CLUB_URL + 'mind-bender',
+      tagline: 'North wind site in the foothills of the Pioneer Mountains.',
+      notice: 'The club says this site is <b>rarely used and is not maintained by the club</b>, and road access is likely very rough. Info only: Soarcast does not forecast Mind Bender.',
+      facts: [
+        ['Elevation', '8,500’'],
+        ['Landing zone', '6,000’ (2,500’ below)'],
+        ['Requirements', 'See the <a href="' + CLUB_URL + 'visiting-pilots" target="_blank" rel="noopener">visiting pilots page ↗</a>'],
+        ['Wind speed', CLUB_WIND_ALL],
+        ['Wind direction', '300–60°'],
+        ['Glide to LZ', '2:1 glide ratio to reach LZ from launch'],
+        ['Hike-up parking', '<a href="https://goo.gl/maps/PPP2F1xjeMWrhBaF9" target="_blank" rel="noopener">Club map link ↗</a>']
+      ],
+      sections: [
+        ['Description', ['“A magnificent northerly site in the East Fork of the Big Wood valley,” about 10 miles SE of Ketchum.']],
+        ['Access', [
+          'Drive up: by rugged 4x4 road from around July 1 until first snow. The road starts at the end of the Indian Cr road in Hailey.',
+          'Hike up: park at the club’s map link, follow a trail up the west ridge, and follow the rolling ridge to the first high point. The hike-up launch is farther west than the drive-up launch, and the LZ is the large parking lot where the hike starts.'
+        ]]
+      ]
+    }
+  ];
+  const CLUB_FORECAST_TO_INFO = { sunpeak: 'sunpeak', baldy: 'baldy', skyridge: 'skyridge' };
+
+  function clubBriefHtml(c) {
+    const facts = '<dl class="club-facts">' + c.facts.map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + '</dl>';
+    const secs = c.sections.map(([t, items]) =>
+      '<div class="club-sec"><h3>' + t + '</h3><ul>' + items.map(i => '<li>' + i + '</li>').join('') + '</ul></div>'
+    ).join('');
+    const links = [['Club page: ' + c.name + ' ↗', c.url]].concat(c.more || []);
+    return '<article class="card club-brief" id="club-' + c.id + '">' +
+      '<div class="card-h"><h2>' + c.name + '</h2>' +
+        (c.forecastId ? '<span class="tag pass">Forecast site</span>' : '<span class="tag info">Info only · no forecast</span>') + '</div>' +
+      '<p class="club-tag">' + c.tagline + '</p>' +
+      (c.notice ? '<div class="club-notice">' + c.notice + '</div>' : '') +
+      facts + secs +
+      '<div class="club-links">' + links.map(([t, u]) => '<a href="' + u + '" target="_blank" rel="noopener">' + t + '</a>').join('') + '</div>' +
+      '</article>';
+  }
+
+  function renderSitesTab() {
+    const site = SITES[state.siteId];
+    const cur = CLUB_FORECAST_TO_INFO[state.siteId];
+    const ordered = CLUB_SITES.slice().sort((a, b) => (b.id === cur) - (a.id === cur));
+    const intro = '<div class="card club-intro"><div class="card-h"><h2>Club Site Briefs · Sun Valley Paragliders</h2></div>' +
+      '<p class="sub">Site information from the Sun Valley Paragliders website, summarized Dec 20, 2026. Each brief links to its club page, which is the authority if anything differs. ' +
+      (cur ? 'Showing <b>' + site.name + '</b> first.' : '<b>' + esc(site.name) + '</b> is a forecast reference point and has no club site page.') + '</p>' +
+      '<div class="club-jump">' + ordered.map(c => '<button type="button" data-clubjump="' + c.id + '">' + c.name + '</button>').join('') + '</div></div>';
+    const general = '<details class="card club-general" data-det="clubGeneral"' + (uiOpen.clubGeneral ? ' open' : '') + '><summary>Club-wide notes: visiting pilots, XC &amp; airspace, radio</summary>' +
+      '<ul>' +
+      '<li>Most club sites “are accessed via 4x4 vehicle or on foot and are non-regulated sites, located on public lands.” Bald Mountain is a regulated, USHPA-insured site, and a current club membership is required to fly it. (<a href="' + CLUB_URL + 'visiting-pilots" target="_blank" rel="noopener">Visiting pilots ↗</a>)</li>' +
+      '<li>XC: “Please do not fly through Hailey Airport or INL airspaces.” (<a href="' + CLUB_URL + 'xc-in-idaho" target="_blank" rel="noopener">XC in Idaho ↗</a>)</li>' +
+      '<li>XC weather: the club’s XC routes often cross the Idaho Batholith divide. Diurnal flow is often dominated by W and S winds drawn from the Snake River desert; on good XC days expect strong valley winds below peak height “in anything that looks like a valley.”</li>' +
+      '<li>Winds aloft: 12 mph at or below 12,000 ft (steady or increasing) is “likely pushing the edge of fun paragliding” around Sun Valley. North wind can be rougher because it is in the lee of the mountains; air is usually more laminar from SE, S, SW and W. (<a href="' + CLUB_URL + 'weather" target="_blank" rel="noopener">Weather ↗</a>)</li>' +
+      '<li>Pilot radio: 145.555. Club members organize rides on a WhatsApp group chat. (<a href="' + CLUB_URL + 'wheres-my-guide" target="_blank" rel="noopener">Communication ↗</a>)</li>' +
+      '</ul></details>';
+    return intro + '<div class="club-list">' + ordered.map(clubBriefHtml).join('') + '</div>' + general;
+  }
+
   const TABS = [
     { id: 'brief',    label: 'Brief' },
     { id: 'hourly',   label: 'Hourly' },
     { id: 'compare',  label: 'Models' },
     { id: 'stations', label: 'Stations' },
-    { id: 'afd',      label: 'Full AFD' }
+    { id: 'afd',      label: 'Full AFD' },
+    { id: 'sites',    label: 'Sites' }
   ];
 
   const state = {
@@ -1593,6 +1812,10 @@ body{padding-bottom:env(safe-area-inset-bottom)}
           '<a href="https://xcskies.com/" target="_blank" rel="noopener">XCSkies ↗</a>' +
           '<a href="' + nwsPointUrl + '" target="_blank" rel="noopener">NWS Point ↗</a>' +
           '<a href="https://flyxc.app/" target="_blank" rel="noopener">FlyXC ↗</a>' +
+        '</div>' +
+        '<div class="sb-links sb-club">' +
+          '<a href="#sites" data-jump="sites">Club site briefs →</a>' +
+          (CLUB_FORECAST_TO_INFO[state.siteId] ? '<a href="' + CLUB_SITES.find(c => c.id === CLUB_FORECAST_TO_INFO[state.siteId]).url + '" target="_blank" rel="noopener">SVP club page ↗</a>' : '') +
         '</div></div></details>';
 
     $('tabs').innerHTML = TABS.map(t =>
@@ -1864,6 +2087,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     else if (state.tab === 'compare') html = renderCompareTab();
     else if (state.tab === 'stations') html = renderStationsTab();
     else if (state.tab === 'afd') html = renderAfdTab();
+    else if (state.tab === 'sites') html = renderSitesTab();
     $('view').innerHTML = html;
     bindViewEvents();
   }
@@ -1880,6 +2104,9 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     });
     document.querySelectorAll('[data-top]').forEach(a => { a.onclick = e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }; });
     document.querySelectorAll('details[data-det]').forEach(d => { d.ontoggle = () => { uiOpen[d.dataset.det] = d.open; }; });
+    document.querySelectorAll('[data-clubjump]').forEach(b => {
+      b.onclick = () => { const el = $('club-' + b.dataset.clubjump); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    });
     const th = $('toggle-hours');
     if (th) th.onclick = () => { state.allHours = !state.allHours; render(); };
   }
