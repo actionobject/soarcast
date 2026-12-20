@@ -1,6 +1,6 @@
 /* Soarcast service worker: cache the app shell, keep the last live forecast. */
-const SHELL_CACHE = 'soarcast-shell-v4';
-const DATA_CACHE = 'soarcast-data-v4';
+const SHELL_CACHE = 'soarcast-shell-v5';
+const DATA_CACHE = 'soarcast-data-v5';
 const SHELL = [
   './',
   './index.html',
