@@ -1,19 +1,28 @@
 /* Soarcast service worker: cache the full app shell so the app opens offline,
    and keep the last live responses from the forecast sources as a fallback.
    Saved per-site forecasts themselves are kept by the page in IndexedDB. */
-const SHELL_CACHE = 'soarcast-shell-v8';
-const DATA_CACHE = 'soarcast-data-v8';
+const SHELL_CACHE = 'soarcast-shell-v9';
+const DATA_CACHE = 'soarcast-data-v9';
+const ICON_VERSION = 'v=7';
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './manifest.webmanifest?' + ICON_VERSION,
   './icons/favicon.svg',
+  './icons/favicon.svg?' + ICON_VERSION,
   './icons/favicon-16.png',
+  './icons/favicon-16.png?' + ICON_VERSION,
   './icons/favicon-32.png',
+  './icons/favicon-32.png?' + ICON_VERSION,
   './icons/apple-touch-icon.png',
+  './icons/apple-touch-icon.png?' + ICON_VERSION,
   './icons/icon-192.png',
+  './icons/icon-192.png?' + ICON_VERSION,
   './icons/icon-512.png',
-  './icons/icon-512-maskable.png'
+  './icons/icon-512.png?' + ICON_VERSION,
+  './icons/icon-512-maskable.png',
+  './icons/icon-512-maskable.png?' + ICON_VERSION
 ];
 
 const API_HOSTS = [
@@ -72,6 +81,10 @@ async function networkFirst(request, cacheName) {
 
 async function cacheFirst(request) {
   const cache = await caches.open(SHELL_CACHE);
+  // Prefer the exact URL, including cache-busting query strings such as ?v=7,
+  // so a new icon version is not served from an older unversioned cache entry.
+  const exact = await cache.match(request);
+  if (exact) return exact;
   const cached = await cache.match(request, { ignoreSearch: true });
   if (cached) return cached;
   const fresh = await fetch(request);

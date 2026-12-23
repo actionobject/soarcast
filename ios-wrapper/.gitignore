@@ -1,3 +1,6 @@
 node_modules/
 www/
 .DS_Store
+# Capacitor recreates this symlink on `npm install` / `npx cap sync ios`.
+# GitHub Pages `tar --dereference` fails on the broken checkout copy.
+ios/App/CapApp-SPM/symlinks/
