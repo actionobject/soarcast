@@ -18,8 +18,8 @@ WING = "M4.20 25.00Q14.10 -0.20 43.80 9.70Q21.30 7.90 4.20 25.00"
 RIDGE = "m7 31 14-14 6 6 5-5 12 13-13-7-4 4-6-5Z"
 WING_BOLD = "M3.40 25.40Q13.40 -2.20 44.60 8.80Q20.40 10.20 3.40 25.40"
 RIDGE_BOLD = "m5.8 31.6 15.0-15.2 6.5 6.5 5.4-5.4 13.0 14.1-14.0-7.6-4.3 4.3-6.5-5.4Z"
-# Lift the teal wing in mark units so it sits a little higher over the peaks.
-WING_LIFT = 2.00
+# Lift the teal wing in mark units so it sits higher over the peaks.
+WING_LIFT = 5.00
 
 
 def render_svg(svg: str, size: int) -> Image.Image:
