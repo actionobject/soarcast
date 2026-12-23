@@ -1,9 +1,9 @@
 /* Soarcast service worker: cache the full app shell so the app opens offline,
    and keep the last live responses from the forecast sources as a fallback.
    Saved per-site forecasts themselves are kept by the page in IndexedDB. */
-const SHELL_CACHE = 'soarcast-shell-v9';
-const DATA_CACHE = 'soarcast-data-v9';
-const ICON_VERSION = 'v=7';
+const SHELL_CACHE = 'soarcast-shell-v10';
+const DATA_CACHE = 'soarcast-data-v10';
+const ICON_VERSION = 'v=8';
 const SHELL = [
   './',
   './index.html',
@@ -81,7 +81,7 @@ async function networkFirst(request, cacheName) {
 
 async function cacheFirst(request) {
   const cache = await caches.open(SHELL_CACHE);
-  // Prefer the exact URL, including cache-busting query strings such as ?v=7,
+  // Prefer the exact URL, including cache-busting query strings such as ?v=8,
   // so a new icon version is not served from an older unversioned cache entry.
   const exact = await cache.match(request);
   if (exact) return exact;
