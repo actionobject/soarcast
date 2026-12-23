@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#122033"/>
+      <stop offset="0.48" stop-color="#0c1624"/>
+      <stop offset="1" stop-color="#070c14"/>
+    </linearGradient>
+    <radialGradient id="dusk" cx="72%" cy="20%" r="42%">
+      <stop offset="0" stop-color="#4d86ad" stop-opacity="0.28"/>
+      <stop offset="0.38" stop-color="#2f6a86" stop-opacity="0.14"/>
+      <stop offset="0.62" stop-color="#58e2cb" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#58e2cb" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="horizon" cx="50%" cy="42%" r="50%">
+      <stop offset="0" stop-color="#8abffb" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#8abffb" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#night)"/>
+  <rect width="1024" height="1024" fill="url(#dusk)"/>
+  <rect width="1024" height="1024" fill="url(#horizon)"/>
+  <g transform="translate(200.00 294.00) scale(13.0000)">
+    <path d="M4.20 25.00Q14.10 -0.20 43.80 9.70Q21.30 7.90 4.20 25.00" fill="#58e2cb"/>
+    <path d="m7 31 14-14 6 6 5-5 12 13-13-7-4 4-6-5Z" fill="#8abffb"/>
+  </g>
+</svg>
