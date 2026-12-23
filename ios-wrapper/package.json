@@ -4,8 +4,9 @@
   "private": true,
   "description": "Capacitor iOS wrapper that bundles the Soarcast web app locally.",
   "scripts": {
+    "postinstall": "node scripts/link-capacitor.mjs",
     "sync:web": "node scripts/sync-web.mjs",
-    "build": "npm run sync:web && cap sync ios",
+    "build": "npm run sync:web && cap sync ios && node scripts/link-capacitor.mjs",
     "open": "cap open ios",
     "assets": "capacitor-assets generate --ios"
   },
