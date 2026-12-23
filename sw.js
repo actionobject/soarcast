@@ -1,8 +1,8 @@
 /* Soarcast service worker: cache the full app shell so the app opens offline,
    and keep the last live responses from the forecast sources as a fallback.
    Saved per-site forecasts themselves are kept by the page in IndexedDB. */
-const SHELL_CACHE = 'soarcast-shell-v7';
-const DATA_CACHE = 'soarcast-data-v7';
+const SHELL_CACHE = 'soarcast-shell-v8';
+const DATA_CACHE = 'soarcast-data-v8';
 const SHELL = [
   './',
   './index.html',
